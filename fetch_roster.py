@@ -1,11 +1,11 @@
 """Download Cornell's public Class Roster into roster.json for the backup class finder.
 
-    python3 fetch_roster.py                      every subject (a few minutes)
+    python3 fetch_roster.py                      every subject (about 10 minutes)
     python3 fetch_roster.py --subjects INFO ORIE  just these
     python3 fetch_roster.py --roster FA27         another semester
 
-Needs only Python 3. No login. Waits over a second between requests, because
-Cornell asks for no more than one per second.
+Needs only Python 3. No login. Waits 3 seconds between requests. Cornell allows
+one per second, so this stays well under the limit.
 """
 import argparse
 import html
@@ -19,6 +19,7 @@ import urllib.request
 from collections import Counter
 from datetime import datetime, timezone
 
+WAIT = 3  # seconds before every request; never go below 1
 API = "https://classes.cornell.edu/api/2.0/"
 HEADERS = {"User-Agent": "backup-class-finder/0.1 (unofficial student project)"}
 
@@ -27,7 +28,7 @@ def get(method, **params):
     """Return the 'data' part of one API response, or None if it has no classes."""
     url = f"{API}{method}.json?{urllib.parse.urlencode(params)}"
     for attempt in range(3):
-        time.sleep(1.1 + attempt * 3)
+        time.sleep(WAIT * (1 + attempt * 3))  # 3, then 12, then 21 seconds
         try:
             request = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(request, timeout=30) as response:
@@ -35,8 +36,9 @@ def get(method, **params):
         except urllib.error.HTTPError as error:
             if error.code == 404:  # the subject has no classes this term
                 return None
-            if error.code in (401, 403):
-                sys.exit(f"Cornell refused the request ({error.code}). Stopping.")
+            if error.code in (401, 403, 429):  # 429 means too many requests, so never retry it
+                sys.exit(f"Cornell refused the request ({error.code}). Nothing saved. "
+                         "Wait at least a few hours before trying again.")
             problem = error
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
             problem = error
@@ -56,6 +58,12 @@ def plain(text):
     return html.unescape(re.sub(r"<[^>]+>", " ", text or "")).strip()
 
 
+# Notes that say who can enroll. Most other notes are syllabus links and help pages.
+LIMITS = re.compile(r"limited|reserv|restrict|permission|permit|priority|waitlist|wait list|\bonly\b"
+                    r"|application|\bapply\b|majors?\b|consent|open to|intended for|preference|eligib|audition|\bseats?\b|enroll in|to enroll"
+                    r"|register under|request enrollment|enrollment requests", re.I)
+
+
 def convert_section(section):
     meets = []
     for meeting in section.get("meetings") or []:
@@ -63,12 +71,22 @@ def convert_section(section):
         days = (meeting.get("pattern") or "").replace("Su", "U")
         if days and start is not None and end is not None:
             meets.append({"d": days, "s": start, "e": end})
+    extra = {}  # saved only when there is something to say, to keep the file small
+    if section.get("addConsent") in ("I", "D"):
+        extra["con"] = section["addConsent"]  # I instructor, D department
+    notes = [plain(note.get("descrlong")) for note in section.get("notes") or []]
+    notes = [note for note in notes if LIMITS.search(note)]
+    if notes:
+        extra["note"] = notes
+    if section.get("location") not in (None, "", "ITH"):
+        extra["loc"] = section["location"]
     return {
         "ty": section.get("ssrComponent") or "?",
         "sec": str(section.get("section") or ""),
         "nbr": str(section.get("classNbr") or ""),
         "open": section.get("openStatus") or "?",
         "meets": meets,
+        **extra,
     }
 
 
@@ -77,7 +95,9 @@ def convert(course):
     for group in course.get("enrollGroups") or []:
         sections = [convert_section(s) for s in group.get("classSections") or []]
         if sections:
-            groups.append({"opt": group.get("componentsOptional") or [], "secs": sections})
+            # The same class listed under other codes, such as INFO 2770 and CS 2770.
+            same = [f"{c['subject']} {c['catalogNbr']}" for c in group.get("simpleCombinations") or []]
+            groups.append({"opt": group.get("componentsOptional") or [], "same": same, "secs": sections})
             low.append(group.get("unitsMinimum") or 0)
             high.append(group.get("unitsMaximum") or 0)
     if not groups:
@@ -97,6 +117,7 @@ def convert(course):
         "id": f"{course['subject']} {course['catalogNbr']}",
         "title": plain(course.get("titleLong") or course.get("titleShort")),
         "cr": [min(low), max(high)],
+        "career": course.get("acadCareer") or "",
         "req": [{"v": value, "d": name} for value, name in needs.items()],
         "pre": plain(course.get("catalogPrereq")),
         "lim": plain(course.get("catalogEnrollmentPriority")),
@@ -119,18 +140,22 @@ def main():
     if not subjects:
         sys.exit(f"No subjects found for {args.roster}. Check the roster code.")
 
-    courses, failed = {}, []
+    courses, failed, in_a_row = {}, [], 0
     queue = [(subject, True) for subject in subjects]
     for number, (subject, first_try) in enumerate(queue, 1):  # a failed subject rejoins the end once
         try:
             data = get("search/classes", roster=args.roster, subject=subject.upper()) or {}
         except RuntimeError as error:
             print(error, file=sys.stderr)
+            in_a_row += 1
+            if in_a_row == 3:
+                sys.exit("Nothing saved. Three subjects failed in a row, so the site may be down. Try again later.")
             if first_try:
                 queue.append((subject, False))
             else:
                 failed.append(subject)
             continue
+        in_a_row = 0
         for raw in data.get("classes") or []:
             course = convert(raw)
             if course:

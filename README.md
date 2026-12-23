@@ -8,8 +8,8 @@ Unofficial student project. Not run or endorsed by Cornell University.
 
 ## How it works
 
-1. `fetch_roster.py` downloads classes, times, seat status and requirement codes from the public [Class Roster API](https://classes.cornell.edu/content/SP27/api-details). It waits over a second between requests, as Cornell asks.
-2. Cloudflare runs it four times a day and publishes the result beside the page.
+1. `fetch_roster.py` downloads classes, times, seat status and requirement codes from the public [Class Roster API](https://classes.cornell.edu/content/SP27/api-details). It waits 3 seconds between requests; Cornell's limit is one per second.
+2. Once hosted, Cloudflare will run it twice a day, late morning and evening, and publish the result beside the page.
 3. `public/index.html` does the matching in the browser. A student's schedule never leaves their device.
 
 If a download fails or looks incomplete, the build stops and the last good version stays up.
@@ -37,5 +37,6 @@ Change `SP27` in the Cloudflare build command to the new roster code, such as `F
 
 - Seat status is only as fresh as the last download and Cornell's own data. Students should check the live listing before enrolling.
 - Only college requirement codes in the roster are covered, not major requirements.
-- An open class can still be limited to certain majors or years.
+- An open class can still be limited to certain majors or years. The page shows the limits Cornell lists, but Cornell doesn't publish how many seats are reserved.
+- Classes taught away from Ithaca are hidden.
 - Half-semester classes are treated as running all semester.

@@ -133,29 +133,49 @@ const types=g=>{const m={};for(const s of g.secs)if(!g.opt.includes(s.ty))(m[s.t
 const secs=k=>{const g=by[k.id].groups[k.g];return k.nbrs.map(n=>g.secs.find(s=>s.nbr===n)).filter(Boolean)};
 const busy=skip=>[...state.busy,...state.kept.filter(k=>k!==skip).flatMap(k=>secs(k).flatMap(s=>s.meets))];
 // Find one section of each required type that satisfies ok(section) without clashing with taken times.
-function combo(c,taken,ok){
- for(let g=0;g<c.groups.length;g++){const T=types(c.groups[g]);if(!T.length)continue;
+function combo(c,taken,ok,okGroup=()=>true){
+ for(let g=0;g<c.groups.length;g++){const T=types(c.groups[g]);if(!T.length||!okGroup(c.groups[g]))continue;
   const go=(i,acc,t)=>{if(i===T.length)return acc;for(const s of T[i]){if(!ok(s)||clash(s.meets,t))continue;const r=go(i+1,[...acc,s],[...t,...s.meets]);if(r)return r}return null};
   const r=go(0,[],taken);if(r)return{g,secs:r}}
  return null}
 function keep(id){const c=by[id];if(!c||state.kept.some(k=>k.id===id))return;
  let r=combo(c,busy(),()=>true);if(!r){const g=c.groups.findIndex(g=>types(g).length);if(g<0)return;r={g,secs:types(c.groups[g]).map(t=>t[0])}}
  state.kept.push({id,g:r.g,nbrs:r.secs.map(s=>s.nbr)});if(state.full===id)state.full=null}
+// Every way to move one kept class to another open section without creating a new overlap.
+const switches=early=>state.kept.flatMap(k=>{const now=secs(k),B=busy(k);return now.flatMap((from,i)=>{
+ const taken=[...B,...now.filter(s=>s!==from).flatMap(s=>s.meets)];
+ return by[k.id].groups[k.g].secs.filter(s=>s.ty===from.ty&&s!==from&&s.open==='O'&&s.meets.length&&s.meets.every(m=>m.s>=early)&&!clash(s.meets,taken)).map(to=>({k,i,from,to,taken:[...taken,...to.meets]}))})});
+const grad=c=>!!c.career&&c.career!=='UG';
 function find(){
  const f=by[state.full],want=state.fr==='='?(f?f.req.map(r=>r.v).filter(v=>!state.col||suf(v)===state.col):[]):state.fr?[state.fr]:null,B=busy(),n={match:0,open:0,fit:0};
- const early=+state.fe,out=[];
+ const early=+state.fe,out=[],near=[];
+ const open=s=>s.open==='O'&&!s.loc,fits=s=>open(s)&&s.meets.length>0&&s.meets.every(m=>m.s>=early);
+ // Skip the full class and kept classes when they are listed under another code, and classes taught away from Ithaca (loc is saved only for those).
+ const mineIds=[state.full,...state.kept.map(k=>k.id)],okGroup=g=>!(g.same||[]).some(id=>mineIds.includes(id))&&!g.secs.every(s=>s.loc);
  for(const c of D.courses){
   if(c.id===state.full||state.kept.some(k=>k.id===c.id))continue;
   if(want&&want.length&&!c.req.some(r=>want.includes(r.v)))continue;
   if(state.fc&&!(c.cr[0]<=+state.fc&&c.cr[1]>=+state.fc))continue;
   const lv=+c.id.split(' ')[1]?.[0];if(state.fl&&(state.fl==='5'?lv<5:lv!==+state.fl))continue;
+  if(!c.groups.some(okGroup))continue;
   n.match++;
-  const open=s=>s.open==='O';if(!combo(c,[],open))continue;n.open++;
-  const r=combo(c,B,s=>open(s)&&s.meets.length>0&&s.meets.every(m=>m.s>=early));if(!r)continue;n.fit++;
-  const same=f?c.req.filter(q=>f.req.some(x=>x.v===q.v)).length:0;
-  out.push({c,r,score:same*10+(f&&c.id.split(' ')[0]===f.id.split(' ')[0]?5:0)-r.secs.length})}
- out.sort((a,b)=>b.score-a.score||a.c.id.localeCompare(b.c.id));return{out,n}}
+  if(!combo(c,[],open,okGroup))continue;n.open++;
+  const r=combo(c,B,fits,okGroup);if(!r){near.push(c);continue}
+  add(c,r)}
+ // Nothing fits the week as it is, so see what fits if one kept class moves to another section.
+ if(!out.length&&near.length){const W=switches(early);for(const c of near)for(const sw of W){const r=combo(c,sw.taken,fits,okGroup);if(r){add(c,r,sw);break}}}
+ // Graduate classes go last, unless the full class is one.
+ const late=c=>grad(c)&&!(f&&grad(f));
+ out.sort((a,b)=>late(a.c)-late(b.c)||b.score-a.score||a.c.id.localeCompare(b.c.id));
+ // One class under two codes is one suggestion: keep the best ranked.
+ const twin=(a,b)=>(a.c.groups[a.r.g].same||[]).includes(b.c.id)&&(b.c.groups[b.r.g].same||[]).includes(a.c.id)&&a.r.secs.map(when).join()===b.r.secs.map(when).join();
+ const one=[];for(const o of out)if(!one.some(p=>twin(o,p)))one.push(o);
+ return{out:one,n}
+ function add(c,r,sw){const same=f?c.req.filter(q=>f.req.some(x=>x.v===q.v)).length:0;
+  out.push({c,r,sw,score:same*10+(f&&c.id.split(' ')[0]===f.id.split(' ')[0]?5:0)-r.secs.length})}}
 const when=s=>s.meets.map(m=>[...m.d].map(d=>DN[d]||d).join(', ')+' '+tm(m.s)+'–'+tm(m.e)).join('; ')||'time not listed';
+// What could stop a student from enrolling in this exact suggestion.
+const limits=(c,ss)=>[...new Set([grad(c)?'Graduate or professional-level class.':'',...ss.map(s=>s.con?`Needs ${s.con==='D'?'department':'instructor'} permission to enroll.`:''),c.lim||'',...ss.flatMap(s=>s.note||[])])].filter(Boolean);
 const cred=c=>c.cr[0]===c.cr[1]?c.cr[0]+(c.cr[0]===1?' credit':' credits'):c.cr[0]+'–'+c.cr[1]+' credits';
 
 // ---- The flow: 1 full class, 2 requirement, 3 classes kept, 0 results ----
@@ -173,7 +193,7 @@ function week(el,ev){
  const lo=Math.min(540,...ev.map(e=>Math.floor(e.s/60)*60)),hi=Math.max(1020,...ev.map(e=>Math.ceil(e.e/60)*60)),N=(hi-lo)/60;
  el.innerHTML='<div></div>'+DAYS.map(d=>`<div class="h">${DN[d]}</div>`).join('')+`<div class="hrs">${Array.from({length:N},(_,i)=>`<span style="top:calc(${i/N*100}% - ${i?6:0}px)">${(lo/60+i)%12||12}</span>`).join('')}</div>`+
  DAYS.map(d=>`<div class="day" style="--n:${N}">${ev.filter(e=>e.d.includes(d)).map(e=>`<div class="b ${e.k}" style="top:${(e.s-lo)/(hi-lo)*100}%;height:${(e.e-e.s)/(hi-lo)*100}%" title="${esc(e.t)} ${tm(e.s)}–${tm(e.e)}">${esc(e.t)}</div>`).join('')}</div>`).join('')}
-const mine=()=>state.kept.flatMap(k=>secs(k).flatMap(s=>s.meets.map(m=>({...m,t:k.id,k:k.id===state.done?'try':''})))).concat(state.busy.map(m=>({...m,t:'Busy',k:'busy'})));
+const mine=sw=>state.kept.flatMap(k=>secs(k).map(s=>sw&&k===sw.k&&s===sw.from?sw.to:s).flatMap(s=>s.meets.map(m=>({...m,t:k.id,k:k.id===state.done?'try':''})))).concat(state.busy.map(m=>({...m,t:'Busy',k:'busy'})));
 
 function draw(){
  save();const n=state.step,was=document.activeElement?.id;
@@ -207,12 +227,12 @@ function draw0(){
  $('foot').textContent=(D.meta.sample?'These are made-up sample classes. ':`Classes downloaded ${new Date(D.meta.fetched).toLocaleString()}. `)+'Unofficial student project. Seats change quickly and some classes are limited by major or year, so check the live listing before you enroll. Your schedule stays in this browser.';
  $('dock').innerHTML='';$('others').hidden=true;$('cols').classList.remove('two');
  const d=by[state.done];
- if(d){$('pick').innerHTML=`<h1 tabindex="-1">${esc(d.id)} is in your week</h1><p>You're not enrolled yet. Add it in Student Center to claim the seat.</p>`;$('dock').innerHTML='<button id="undo">Undo</button><button id="again">Start over</button>';week($('grid'),mine());return}
+ if(d){$('pick').innerHTML=`<h1 tabindex="-1">${esc(d.id)} is in your week</h1><p>You're not enrolled yet. Add it in Student Center to claim the seat.${state.undo?` You'll also need to switch ${esc(state.undo.id)} to its new section.`:''}</p>`;$('dock').innerHTML='<button id="undo">Undo</button><button id="again">Start over</button>';week($('grid'),mine());return}
  const{out,n}=find(),at=Math.max(0,out.findIndex(o=>o.c.id===tryId)),hit=out[at];tryId=hit?.c.id??null;
- week($('grid'),mine().concat(hit?hit.r.secs.flatMap(s=>s.meets.map(m=>({...m,t:hit.c.id,k:'try'}))):[]));
- if(!hit){$('pick').innerHTML=`<h1 tabindex="-1">No open class fits yet</h1><p>${!n.match?'Nothing matches that requirement with your other limits.':!n.open?`${n.match} match, but none has open seats in every part it needs.`:`${n.open} have seats, but they overlap your week or have no listed time.`}</p>`;$('dock').innerHTML=n.open?'<button class="go" data-go="3">Change classes I\'m keeping</button>':'<button class="go" data-go="2">Change requirement</button>';return}
- const{c,r}=hit;
- $('pick').innerHTML=`<p class="mid" style="margin:0">${at+1} of ${out.length} open ${out.length===1?'class':'classes'} that fit${out.length===1?'s':''}</p><h1 tabindex="-1">${esc(c.id)} ${esc(c.title)}</h1><p>${r.secs.map(s=>esc((r.secs.length>1?s.ty+' ':'')+when(s))).join('<br>')}</p><p class="mid sm">${esc(about(c))}</p>${D.meta.sample?'':`<p class="sm"><a target="_blank" rel="noopener" href="https://classes.cornell.edu/browse/roster/${encodeURIComponent(D.meta.roster)}/class/${c.id.split(' ').map(encodeURIComponent).join('/')}">Check live listing</a></p>`}${c.pre||c.lim?`<details class="sm"><summary>Prerequisites and limits</summary>${c.pre?`<p>Prerequisites: ${esc(c.pre)}</p>`:''}${c.lim?`<p>Enrollment priority: ${esc(c.lim)}</p>`:''}</details>`:''}`;
+ week($('grid'),mine(hit?.sw).concat(hit?hit.r.secs.flatMap(s=>s.meets.map(m=>({...m,t:hit.c.id,k:'try'}))):[]));
+ if(!hit){$('pick').innerHTML=`<h1 tabindex="-1">No open class fits yet</h1><p>${!n.match?'Nothing matches that requirement with your other limits.':!n.open?`${n.match} match, but none has open seats in every part it needs.`:`${n.open} have seats, but they overlap your week or have no listed time.${state.kept.length?' Switching one section of a class you\'re keeping doesn\'t help either.':''}`}</p>`;$('dock').innerHTML=n.open?'<button class="go" data-go="3">Change classes I\'m keeping</button>':'<button class="go" data-go="2">Change requirement</button>';return}
+ const{c,r,sw}=hit,lim=limits(c,r.secs);
+ $('pick').innerHTML=`<p class="mid" style="margin:0">${at+1} of ${out.length} open ${out.length===1?'class':'classes'} that fit${out.length===1?'s':''}</p><h1 tabindex="-1">${esc(c.id)} ${esc(c.title)}</h1><p>${r.secs.map(s=>esc((r.secs.length>1?s.ty+' ':'')+when(s))).join('<br>')}</p><p class="mid sm">${esc(about(c))}</p>${sw?`<p>Fits if you switch ${esc(sw.k.id)} from ${esc(sw.from.ty)} ${esc(sw.from.sec)} to ${esc(sw.to.ty)} ${esc(sw.to.sec)} (${esc(when(sw.to))}).</p>`:''}${lim.map(t=>`<p class="sm">${esc(t)}</p>`).join('')}${D.meta.sample?'':`<p class="sm"><a target="_blank" rel="noopener" href="https://classes.cornell.edu/browse/roster/${encodeURIComponent(D.meta.roster)}/class/${c.id.split(' ').map(encodeURIComponent).join('/')}">Check live listing</a></p>`}${c.pre?`<details class="sm"><summary>Prerequisites</summary><p>${esc(c.pre)}</p></details>`:''}`;
  $('dock').innerHTML=(out.length>1?'<button id="next">Next match</button>':'')+'<button class="go" id="use">Add to my week</button>';
  if(out.length>1){$('others').hidden=false;$('cols').classList.add('two');$('count').textContent=`All ${out.length} matches, closest first`;
   if(at>=shown)shown=at+1;
@@ -252,8 +272,8 @@ $('result').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),l
  if(g){editing=true;return goTo(+g.dataset.go)}
  if(l){tryId=l.dataset.try;draw();if($('week').getBoundingClientRect().top<0)$('week').scrollIntoView();return}
  if(i==='next'){const o=find().out,k=o.findIndex(x=>x.c.id===tryId);tryId=o[(k+1)%o.length].c.id;draw()}
- if(i==='use'){const o=find().out.find(o=>o.c.id===tryId);state.kept.push({id:o.c.id,g:o.r.g,nbrs:o.r.secs.map(s=>s.nbr)});state.done=o.c.id;goTo(0)}
- if(i==='undo'){tryId=state.done;state.kept=state.kept.filter(k=>k.id!==state.done);state.done=null;goTo(0)}
+ if(i==='use'){const o=find().out.find(o=>o.c.id===tryId);state.undo=null;if(o.sw){state.undo={id:o.sw.k.id,i:o.sw.i,nbr:o.sw.from.nbr};o.sw.k.nbrs[o.sw.i]=o.sw.to.nbr}state.kept.push({id:o.c.id,g:o.r.g,nbrs:o.r.secs.map(s=>s.nbr)});state.done=o.c.id;goTo(0)}
+ if(i==='undo'){tryId=state.done;state.kept=state.kept.filter(k=>k.id!==state.done);const u=state.undo,k=u&&state.kept.find(k=>k.id===u.id);if(k)k.nbrs[u.i]=u.nbr;state.undo=state.done=null;goTo(0)}
  if(i==='again'){Object.assign(state,{done:null,full:null,fr:'',any:false,fc:'',fl:''});editing=false;goTo(1)}
  if(i==='more'){shown+=20;draw()}});
 $('ex').addEventListener('click',()=>{Object.assign(state,start0(),{full:'XINF 2010',fr:'='});['XDAT 3120','XINF 3150','XPOL 1410'].forEach(keep);goTo(0)});
