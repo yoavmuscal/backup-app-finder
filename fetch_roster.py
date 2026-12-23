@@ -97,7 +97,10 @@ def convert(course):
         if sections:
             # The same class listed under other codes, such as INFO 2770 and CS 2770.
             same = [f"{c['subject']} {c['catalogNbr']}" for c in group.get("simpleCombinations") or []]
-            groups.append({"opt": group.get("componentsOptional") or [], "same": same, "secs": sections})
+            saved = {"opt": group.get("componentsOptional") or [], "same": same, "secs": sections}
+            if re.match(r"\d", group.get("sessionCode") or "") and group["sessionCode"] != "1":
+                saved["dates"] = [group.get("sessionBeginDt"), group.get("sessionEndDt")]  # part of a semester
+            groups.append(saved)
             low.append(group.get("unitsMinimum") or 0)
             high.append(group.get("unitsMaximum") or 0)
     if not groups:
@@ -106,7 +109,8 @@ def convert(course):
     for attr in course.get("crseAttrs") or []:
         kind = f"{attr.get('attrDescr', '')} {attr.get('attrDescrShort', '')}"
         if "distr" in kind.lower() and attr.get("crseAttrValue"):
-            name = re.sub(r"^[A-Z]{2,3}-", "", attr.get("descr") or "")  # "AG-Chemistry/Physics"
+            # "AG-Social and Behavioral Analysis". The short "descr" cuts words, as in "Behvl".
+            name = re.sub(r"^[A-Z]{2,3}-", "", attr.get("descrformal") or attr.get("descr") or "")
             needs[attr["crseAttrValue"]] = name or attr["crseAttrValue"]
     # The same codes also come as text, such as "(CHPH-AG, OPHLS-AG), (SCT-IL)".
     for group in course.get("crseAttrValueGroups") or []:

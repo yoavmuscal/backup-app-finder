@@ -11,6 +11,8 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 - If Cornell refuses a request (401, 403 or 429), stop. Never retry around a block.
 - No accounts. A student's schedule stays in their browser (localStorage) and is never sent anywhere.
 - Three questions, one per screen: full class, requirement, classes being kept. Then one suggestion at a time.
+- Requirements belong to one college, so the student picks a college first and then one requirement.
+- The weekly schedule is the main visual. On desktop it sits beside every question; the full class is crossed out in it.
 - Dark blue design. White is reserved for the next step and the suggested class. Phone comes first.
 - Do not build seat alerts (CourseGrab and Coursicle do that) or a multi-year planner.
 - Unofficial: no Cornell logos, and no "Cornell" in the product name or domain.
@@ -24,8 +26,10 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 
 ## Files
 
-- `public/index.html`: the whole page, with no build step. Falls back to made-up sample classes (codes starting with X) if `roster.json` is missing.
+- `public/index.html`: the whole page, with no build step. Without `roster.json` it shows made-up sample classes (codes starting with X) on localhost only. Anywhere else it says the data didn't load.
 - `fetch_roster.py`: downloads the roster. Python standard library only.
+- `start.py`: runs the site locally. Calls `fetch_roster.py` when the data is missing or over 12 hours old.
+- `tests/`: offline checks for the download. Run them after changing `fetch_roster.py` or `start.py`.
 - `worker.js`: for later. Starts a rebuild on schedule through the `DEPLOY_HOOK` secret.
 - `wrangler.jsonc`: for later. Cloudflare settings, including the refresh times.
 
@@ -33,8 +37,8 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 
 ## Run it locally
 
-    python3 fetch_roster.py --subjects INFO ORIE STSCI --out public/roster.json
-    python3 -m http.server 8000 --directory public
+    python3 start.py --subjects INFO ORIE STSCI
+    python3 -m unittest discover tests
 
 ## Known so far
 
