@@ -6,44 +6,63 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 
 - Data comes only from Cornell's public Class Roster API. No CoursePlan data, no scraping, nothing behind a NetID login.
 - At most 1 API request per second. Do not download the full roster just to test: use `--subjects INFO ORIE STSCI`.
+- Refresh twice a day, late morning and evening. The times are in `wrangler.jsonc`, in UTC.
+- The script waits 3 seconds between requests, slower than Cornell requires. Keep it that way.
+- If Cornell refuses a request (401, 403 or 429), stop. Never retry around a block.
 - No accounts. A student's schedule stays in their browser (localStorage) and is never sent anywhere.
+- Count only how many visits reach each step, by the step's name. Never send a class, requirement, schedule or ID. Step names live in `worker.js`, `counts.py` and the page, and a test checks they match.
+- Suggestion order: undergraduate first, then fewest barriers (permission, limits, prerequisites), same credits, closest level, most shared requirements, same subject, then alphabetical.
 - Three questions, one per screen: full class, requirement, classes being kept. Then one suggestion at a time.
+- Requirements belong to one college, so the student picks a college first and then one requirement.
+- The weekly schedule is the main visual. On desktop it sits beside every question; the full class is crossed out in it.
 - Dark blue design. White is reserved for the next step and the suggested class. Phone comes first.
 - Do not build seat alerts (CourseGrab and Coursicle do that) or a multi-year planner.
 - Unofficial: no Cornell logos, and no "Cornell" in the product name or domain.
 
 ## Product and hosting
 
-- This is a website, hosted on Cloudflare Workers with static assets. It is not a mobile app.
+- This is a website, not a mobile app. For now it runs only on Yoav's computer (see "Run it locally").
+- Cloudflare Workers with static assets is planned for later. Nothing is deployed. Yoav creates the account and deploys, following the README. Do not deploy for him.
 - Repository: https://github.com/yoavmuscal/backup-app-finder
 - "Backup class finder" is a working title. Yoav will choose the name, so do not invent one. When he does, change it in `public/index.html` (the title tag, the search description and `#name`), `README.md`, and the User-Agent in `fetch_roster.py`.
 
 ## Files
 
-- `public/index.html`: the whole page, with no build step. Falls back to made-up sample classes (codes starting with X) if `roster.json` is missing.
+- `public/index.html`: the whole page, with no build step. Without `roster.json` it shows made-up sample classes (codes starting with X) on localhost only. Anywhere else it says the data didn't load.
 - `fetch_roster.py`: downloads the roster. Python standard library only.
-- `worker.js`: starts a rebuild on schedule through the `DEPLOY_HOOK` secret.
+- `start.py`: runs the site locally. Calls `fetch_roster.py` when the data is missing or over 12 hours old.
+- `tests/`: offline checks for the download. Run them after changing `fetch_roster.py` or `start.py`.
+- `worker.js`: starts a rebuild on schedule through the `DEPLOY_HOOK` secret, and records the step counts.
+- `counts.py`: prints the step counts from the live site. Its token stays in an environment variable.
 - `wrangler.jsonc`: Cloudflare settings, including the refresh times.
 
 `public/roster.json` is generated. Do not commit it, and never commit the deploy hook.
 
 ## Run it locally
 
-    python3 fetch_roster.py --subjects INFO ORIE STSCI --out public/roster.json
-    python3 -m http.server 8000 --directory public
+    python3 start.py --subjects INFO ORIE STSCI
+    python3 -m unittest discover tests
 
 ## Known so far
 
 - `openStatus` (O open, C closed, W waitlist) came back for all 163 INFO sections in SP27 on 2026-12-23. Cornell's documentation does not mention this field, so check for it.
 - Requirement codes are in `crseAttrs` and `crseAttrValueGroups`, under "Distribution Requirements".
 - Class rooms require a NetID, so walking time is out of scope.
+- On 2026-12-23 the full SP27 download (173 subjects, 4,630 classes, 8,902 sections, about 4 minutes at the old speed, about 10 now) matched the raw API for seats, times, sections, class-level credits and requirement codes.
+- Cornell's API page allows up to 1 request per second and gives coursenroll@cornell.edu for questions. Its robots.txt also disallows `/api/` for crawlers, so ask them before hosting this publicly.
+- An API response on 2026-12-23 had a Last-Modified time of 00:25 UTC that day (7:25 PM Eastern the evening before), so data may refresh only once a day. Not confirmed: one sample.
+- One class can have several codes. `simpleCombinations` links them, and the script saves them as `same`. The page never suggests the full class or a kept class under another code, and shows linked codes once.
+- "Open" does not mean open to everyone. The API gives no reserved seat counts, only text in notes and `catalogEnrollmentPriority`, plus `addConsent`. The script keeps notes that match the `LIMITS` word list, so an oddly worded limit can be missed.
+- Some classes have different requirement codes on the course and on its sections. Use the course's codes: the public class page shows those (checked on AEM 2010 and AMST 2208).
+- Meetings have their own dates. The script saves them (`w`) only when they differ from the most common ones, and the page uses them to check overlaps.
+- Cloudflare's free plan allows 20 minutes per build and 3,000 build minutes a month. Two 10-minute downloads a day use about 600.
+- On 2026-12-23 the schedule, deploy hook, download and new data on the page worked together locally with `wrangler dev`. The hook was a stand-in for Cloudflare's.
+- The page hides classes taught away from Ithaca and ranks graduate and professional classes last.
 
 ## Not checked yet
 
-- `fetch_roster.py` against the live API. It has only been tested on made-up responses.
-- The Cloudflare build and scheduled refresh.
-- Whether the same class listed under two subjects shows up as two suggestions.
-- Whether "open" includes seats reserved for certain majors.
+- The build, deploy hook, schedule and step counts on Cloudflare itself.
+- The page on a real phone. It has only been tested in a browser at phone size.
 
 ## Limits to keep visible to students
 
