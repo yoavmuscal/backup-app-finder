@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "backup-app-finder",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  // Four refreshes a day, in UTC.
+  "triggers": { "crons": ["17 1,11,16,21 * * *"] }
+}

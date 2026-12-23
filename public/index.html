@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backup class finder</title>
+<meta name="claude:search" content="A tool for college students whose class is full during add/drop. It asks three questions, one screen at a time: which class is full, what the replacement must count for, and which classes you are keeping. Then it shows open classes one by one, placed in your week. Dark blue step-by-step course finder and timetable that needs no login or degree planner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+/* Dark blue in every theme. White is reserved for the next step and the class you could take. */
+:root{color-scheme:dark;--bg:#0a1f4d;--deep:#071638;--lift:#15316e;--line:#3a5596;--grid:#234284;--keep:#3565c9;--ink:#eef3ff;--mid:#b4c4ea}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1152px;margin:auto;padding-inline:clamp(20px,5vw,64px)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,48px);font-weight:500;line-height:1.1;text-wrap:balance}h1:focus{outline:0}h3{font-size:16px;font-weight:600;line-height:1.35}
+.mid{color:var(--mid)}.sm{font-size:14px}
+button,select,input{font:inherit;color:inherit;min-height:48px;border:1px solid var(--line);background:var(--deep);border-radius:4px;padding:8px 14px;max-width:100%}
+button{cursor:pointer;background:none}button:hover{border-color:var(--ink)}
+.go{min-height:56px;background:#fff;border-color:#fff;color:#0a1f4d;font-weight:600;font-size:17px;padding-inline:28px}.go:hover{background:#dce6ff}
+.txt{border:0;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+::placeholder{color:var(--mid);opacity:1}:focus-visible{outline:3px solid #9dbbff;outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mid)}label select,label input{display:block;width:100%;margin-top:6px;font-size:16px;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#start{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-block:16px 0}
+.bar{display:flex;justify-content:space-between;align-items:center;min-height:48px}.bar b{font-weight:600}
+.prog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}.prog i{height:4px;background:#2a468a}.prog i.on{background:#fff}
+.step{flex:1;display:flex;flex-direction:column;width:100%;max-width:640px;margin:clamp(28px,7vh,72px) auto 0}
+.step>p{margin-top:10px}.big{margin-top:24px}.big input{min-height:56px;font-size:18px;border-width:2px}
+.hits{margin-top:10px}.hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 14px}.hits button:hover{background:var(--lift)}
+.hits b,.pickreq b{display:block;font-weight:600;line-height:1.35}
+.hint{padding:12px 0 2px}
+.end{margin-top:auto;position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 20px);padding:32px 0 24px}
+.end .go{width:100%}@media(min-width:700px){.end .go{width:auto;min-width:240px}}
+.pickreq{display:grid;gap:10px;margin-top:20px}.pickreq button{text-align:left;min-height:56px;border-width:2px;padding:10px 16px;line-height:1.3}.pickreq button[aria-pressed=true]{border-color:#fff;background:var(--lift)}.pickreq b{font-weight:500}
+@media(min-width:700px){.pickreq{grid-template-columns:repeat(2,minmax(0,1fr))}.pickreq .w{grid-column:1/-1}}
+summary{cursor:pointer;padding:14px 0;min-height:48px}
+.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end;padding-bottom:8px}
+.row{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.row select{margin-top:8px}.row>button,.sum button{flex:none}
+.step.two>div:first-child{display:flex;flex-direction:column;flex:1}
+#sweek{display:none}
+@media(min-width:900px){.step.two{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:72px;align-items:start}.step.two>div:first-child{min-height:60vh}#sweek{display:block}}
+</style>
+<p id="load" class="wrap mid" role="status" style="padding-block:32px">Loading classes…</p>
+<div id="start" class="wrap" hidden>
+<div class="bar"><b id="name">Backup class finder</b><button class="txt" id="back" hidden>Back</button><span class="mid" id="nof"></span></div>
+<div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i></div>
+<section class="step" id="p1"><h1 tabindex="-1">Which class is full?</h1>
+<label class="big">Class code or title<input id="t" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="hits" id="to"></div>
+<div style="margin-top:12px"><button class="txt" id="nofull">I just need a requirement</button></div>
+<div style="margin-top:auto;padding:32px 0 24px" class="sm mid"><p>Works without Stellic or a login.</p><p id="demo">You're trying it with made-up sample classes. <button class="txt sm" id="ex" style="min-height:0;padding:4px 0">See a finished example</button></p><button class="txt sm" id="pickf">Load real classes (roster.json)</button><input type="file" id="file" accept=".json,application/json" aria-label="Load roster file" tabindex="-1" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"><p id="srcText" role="status"></p></div></section>
+<section class="step" id="p2"><h1 tabindex="-1">What does the replacement need to count for?</h1><p class="mid" id="nohint"></p>
+<label class="big" id="colw">Your college<select id="col"></select></label>
+<div class="pickreq" id="opts"></div>
+<details><summary>Set credits, level or start time</summary><div class="fs">
+<label>Credits<select id="fc"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label>Level<select id="fl"><option value="">Any</option><option value="1">1000</option><option value="2">2000</option><option value="3">3000</option><option value="4">4000</option><option value="5">5000 and up</option></select></label>
+<label>Starts no earlier than<select id="fe"><option value="0">Any time</option><option value="540">9 AM</option><option value="600">10 AM</option><option value="660">11 AM</option></select></label></div></details>
+<div class="end"><button class="go" id="n2">Continue</button></div></section>
+<section class="step two" id="p3"><div><h1 tabindex="-1">Which classes are you keeping?</h1><p class="mid" style="margin-top:10px">Suggestions will only fit around these.</p>
+<label class="big">Add a class<input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code or title"></label><div class="hits" id="qo"></div>
+<div id="kept" style="margin-top:8px"></div>
+<details><summary>Add work, practice or other busy times</summary><form class="fs" id="bf">
+<label>Day<select id="bd"><option value="M">Monday</option><option value="T">Tuesday</option><option value="W">Wednesday</option><option value="R">Thursday</option><option value="F">Friday</option></select></label>
+<label>From<input type="time" id="bs" value="16:00"></label><label>To<input type="time" id="be" value="18:00"></label><button>Add busy time</button></form><p class="sm" id="bm" role="status"></p></details>
+<div class="end"><button class="go" id="n3">Show open classes</button></div></div><div id="sweek"><div class="grid" id="g3"></div></div></section>
+</div>
+<style>
+.sum{background:var(--deep);padding-block:10px}.sum .wrap{display:grid;gap:2px 32px}@media(min-width:900px){.sum .wrap{grid-template-columns:1fr 1fr 1.6fr}}
+.sum .wrap>div{display:flex;justify-content:space-between;align-items:center;gap:12px}@media(min-width:900px){.sum .wrap>div{justify-content:start}}
+.sum span{display:block;font-size:14px;color:var(--mid);line-height:1.25}.sum b{font-weight:500;line-height:1.3;display:block}
+.cols{display:grid;gap:36px;padding-block:24px 32px}@media(min-width:900px){.cols{padding-top:36px}.cols.two{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:56px}}
+#pick h1{font-size:clamp(27px,3.4vw,36px);font-weight:600;margin-top:4px}#pick p{margin-top:6px}#pick .acts{margin-top:18px}
+.grid{display:grid;grid-template-columns:30px repeat(5,minmax(0,1fr));margin-top:20px}.grid .h{font-size:14px;color:var(--mid);padding:0 0 6px 6px}
+.day,.hrs{position:relative;height:clamp(270px,38vh,380px)}@media(min-width:900px){.day,.hrs{height:clamp(380px,56vh,520px)}}
+.day{border-left:1px solid var(--grid);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% calc(100%/var(--n))}
+.hrs span{position:absolute;right:8px;font-size:13px;color:var(--mid);line-height:1}
+.b{position:absolute;inset-inline:2px;border-radius:3px;background:var(--keep);color:#fff;font-size:13px;line-height:1.1;padding:2px 5px;overflow:hidden}
+.b.busy{background:var(--deep);border:1px dashed var(--line);color:var(--mid)}.b.try{background:#fff;color:#0a1f4d;font-weight:600;z-index:2}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:899px){.dock{position:sticky;bottom:0;z-index:4;background:linear-gradient(transparent,var(--bg) 16px);padding:24px 0 16px;flex-wrap:nowrap}.dock>*{flex:1 1 0;min-height:56px;padding-inline:8px}.dock .go{flex-grow:1.5}}
+@media(min-width:900px){#week{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px}#week .grid{grid-column:1/-1}#week .dock{grid-column:2;grid-row:1;align-self:center}#next{display:none}}
+#list button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 14px}#list button:hover,#list button[aria-pressed=true]{background:var(--lift)}
+a{color:inherit;text-underline-offset:4px}.foot{padding-block:8px 32px}.foot p{max-width:75ch}
+</style>
+<div id="result" hidden>
+<div class="sum"><div class="wrap"><div><p><span>Full</span><b id="vfull"></b></p><button class="txt sm" data-go="1" aria-label="Change full class">Change</button></div><div><p><span>Needs to count for</span><b id="vneed"></b></p><button class="txt sm" data-go="2" aria-label="Change requirement">Change</button></div><div><p><span>Keeping</span><b id="vkeep"></b></p><button class="txt sm" data-go="3" aria-label="Change classes you're keeping">Change</button></div></div></div>
+<main class="wrap cols" id="cols"><section id="week"><div id="pick" aria-live="polite"></div><div class="grid" id="grid"></div><div class="acts dock" id="dock"></div></section>
+<section id="others"><h2 class="mid" id="count" style="font-size:16px;font-weight:400;padding-bottom:12px"></h2><div id="list"></div><button id="more" class="txt" hidden>Show more</button></section></main>
+<footer class="wrap foot sm mid"><p id="foot"></p></footer></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=['M','T','W','R','F'],DN={M:'Mon',T:'Tue',W:'Wed',R:'Thu',F:'Fri',S:'Sat',U:'Sun'};
+const tm=m=>{const h=Math.floor(m/60),x=m%60;return (h%12||12)+(x?':'+String(x).padStart(2,'0'):'')+(h<12?' AM':' PM')};
+const mins=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+// Sample classes: code | title | credits | requirements | sections (type days start-end status)
+const S=`XINF 2010|Interaction design studio|3|Arts|LEC MW 10:10-11:00 C;DIS F 10:10-11:00 C
+XDAT 3120|Practical data tools|4|Data & math|LEC TR 10:10-11:25 O;LAB W 13:25-14:15 O;LAB F 13:25-14:15 O
+XINF 3150|Technology and society|3|Social science|LEC MW 14:55-16:10 O
+XPOL 1410|How cities govern|3|Social science|LEC TR 13:25-14:40 O
+XART 1200|Drawing the built world|3|Arts|STU TR 14:55-16:10 O
+XART 2310|Typography basics|3|Arts|STU MW 11:40-12:55 O
+XART 2450|Photography and place|4|Arts|LEC TR 11:40-12:30 O;LAB F 12:20-14:15 O;LAB M 19:30-21:25 O
+XFIL 1100|Film and storytelling|3|Arts,History|LEC MWF 11:15-12:05 O
+XMUS 1400|Songs of protest|3|Arts,Social science|LEC MW 13:25-14:40 O
+XMUS 2100|Recording and mixing|3|Arts|LEC TR 10:10-11:25 O
+XTHE 1300|Acting for beginners|3|Arts|STU MW 10:10-11:25 O
+XTHE 2200|Set design|3|Arts|STU F 9:05-11:30 C
+XHIS 1500|The Finger Lakes in maps|3|History|LEC MW 11:40-12:55 O
+XHIS 2150|Cities after dark|3|History,Social science|LEC TR 11:40-12:55 O
+XHIS 2700|Inventions that failed|4|History|LEC MWF 9:05-9:55 O;DIS R 9:05-9:55 O;DIS T 16:30-17:20 O
+XPSY 1200|Habits and choices|3|Social science|LEC MW 9:05-9:55 O;DIS F 9:05-9:55 O;DIS F 14:30-15:20 C
+XPSY 2600|Psychology of teams|3|Social science|LEC TR 8:40-9:55 O
+XSOC 2100|Networks and people|4|Social science,Data & math|LEC MW 13:25-14:15 O;DIS T 9:05-9:55 O;DIS F 11:15-12:05 O
+XETH 1100|Ethics of machines|3|Ethics|LEC TR 11:40-12:55 O
+XETH 2400|Food, land and justice|3|Ethics,Social science|LEC MW 11:40-12:55 C
+XENV 1800|Snow, ice and climate|3|Data & math|LEC MWF 10:10-11:00 O
+XWRI 1300|Writing for the public|3|Arts,Ethics|SEM TR 14:55-16:10 O
+XDAT 1500|Statistics in the news|4|Data & math|LEC MWF 12:20-13:10 O;DIS R 14:30-15:20 O
+XDAT 2800|Mapping with data|3|Data & math,Arts|LEC MW 16:30-17:45 O`;
+const sample={meta:{sample:true,roster:'sample'},courses:S.split('\n').map((l,i)=>{const[id,title,cr,rq,ss]=l.split('|');
+ return{id,title,cr:[+cr,+cr],req:rq.split(',').map(r=>({v:r,d:r})),groups:[{opt:[],secs:ss.split(';').map((s,j)=>{const[ty,d,t,o]=s.split(' '),[a,b]=t.split('-');return{ty,sec:String(j+1).padStart(3,'0'),nbr:String(i*10+j),open:o,meets:[{d,s:mins(a),e:mins(b)}]}})}]}})};
+
+let D,by,state,tryId=null,shown=20;
+const key=()=>'bcf2:'+D.meta.roster;
+const save=()=>{try{localStorage.setItem(key(),JSON.stringify(state))}catch{}};
+const clash=(a,b)=>a.some(x=>b.some(y=>[...x.d].some(d=>y.d.includes(d))&&x.s<y.e&&y.s<x.e));
+const types=g=>{const m={};for(const s of g.secs)if(!g.opt.includes(s.ty))(m[s.ty]??=[]).push(s);return Object.values(m)};
+const secs=k=>{const g=by[k.id].groups[k.g];return k.nbrs.map(n=>g.secs.find(s=>s.nbr===n)).filter(Boolean)};
+const busy=skip=>[...state.busy,...state.kept.filter(k=>k!==skip).flatMap(k=>secs(k).flatMap(s=>s.meets))];
+// Find one section of each required type that satisfies ok(section) without clashing with taken times.
+function combo(c,taken,ok){
+ for(let g=0;g<c.groups.length;g++){const T=types(c.groups[g]);if(!T.length)continue;
+  const go=(i,acc,t)=>{if(i===T.length)return acc;for(const s of T[i]){if(!ok(s)||clash(s.meets,t))continue;const r=go(i+1,[...acc,s],[...t,...s.meets]);if(r)return r}return null};
+  const r=go(0,[],taken);if(r)return{g,secs:r}}
+ return null}
+function keep(id){const c=by[id];if(!c||state.kept.some(k=>k.id===id))return;
+ let r=combo(c,busy(),()=>true);if(!r){const g=c.groups.findIndex(g=>types(g).length);if(g<0)return;r={g,secs:types(c.groups[g]).map(t=>t[0])}}
+ state.kept.push({id,g:r.g,nbrs:r.secs.map(s=>s.nbr)});if(state.full===id)state.full=null}
+function find(){
+ const f=by[state.full],want=state.fr==='='?(f?f.req.map(r=>r.v).filter(v=>!state.col||suf(v)===state.col):[]):state.fr?[state.fr]:null,B=busy(),n={match:0,open:0,fit:0};
+ const early=+state.fe,out=[];
+ for(const c of D.courses){
+  if(c.id===state.full||state.kept.some(k=>k.id===c.id))continue;
+  if(want&&want.length&&!c.req.some(r=>want.includes(r.v)))continue;
+  if(state.fc&&!(c.cr[0]<=+state.fc&&c.cr[1]>=+state.fc))continue;
+  const lv=+c.id.split(' ')[1]?.[0];if(state.fl&&(state.fl==='5'?lv<5:lv!==+state.fl))continue;
+  n.match++;
+  const open=s=>s.open==='O';if(!combo(c,[],open))continue;n.open++;
+  const r=combo(c,B,s=>open(s)&&s.meets.length>0&&s.meets.every(m=>m.s>=early));if(!r)continue;n.fit++;
+  const same=f?c.req.filter(q=>f.req.some(x=>x.v===q.v)).length:0;
+  out.push({c,r,score:same*10+(f&&c.id.split(' ')[0]===f.id.split(' ')[0]?5:0)-r.secs.length})}
+ out.sort((a,b)=>b.score-a.score||a.c.id.localeCompare(b.c.id));return{out,n}}
+const when=s=>s.meets.map(m=>[...m.d].map(d=>DN[d]||d).join(', ')+' '+tm(m.s)+'–'+tm(m.e)).join('; ')||'time not listed';
+const cred=c=>c.cr[0]===c.cr[1]?c.cr[0]+(c.cr[0]===1?' credit':' credits'):c.cr[0]+'–'+c.cr[1]+' credits';
+
+// ---- The flow: 1 full class, 2 requirement, 3 classes kept, 0 results ----
+const NAMES=['results','full','requirement','keeping'];
+const COL={AS:'Arts & Sciences',AG:'CALS',HE:'Human Ecology',AAP:'Architecture, Art & Planning',HA:'Hotel',IL:'ILR',EN:'Engineering'};
+const suf=v=>/^[A-Z]+-([A-Z]+)$/.exec(v)?.[1]||'';
+let editing=false;
+const reqs=()=>{const m=new Map();D.courses.forEach(c=>c.req.forEach(r=>m.set(r.v,r.d)));return[...m].sort((a,b)=>a[1].localeCompare(b[1]))};
+const ready=()=>!!(by[state.full]||state.fr||state.fc||state.fl||state.any);
+const setHash=()=>{try{if(location.hash.slice(1)!==NAMES[state.step])location.hash=NAMES[state.step]}catch{}};
+function goTo(n,focus=true){state.step=n;setHash();draw();scrollTo(0,0);if(focus)(n?$('p'+n).querySelector('h1'):$('pick').querySelector('h1'))?.focus({preventScroll:true})}
+const nextStep=n=>{if(editing){editing=false;goTo(0)}else goTo(n)};
+const about=c=>cred(c)+(c.req.length?', counts for '+c.req.map(r=>r.d).join(', '):'');
+function week(el,ev){
+ const lo=Math.min(540,...ev.map(e=>Math.floor(e.s/60)*60)),hi=Math.max(1020,...ev.map(e=>Math.ceil(e.e/60)*60)),N=(hi-lo)/60;
+ el.innerHTML='<div></div>'+DAYS.map(d=>`<div class="h">${DN[d]}</div>`).join('')+`<div class="hrs">${Array.from({length:N},(_,i)=>`<span style="top:calc(${i/N*100}% - ${i?6:0}px)">${(lo/60+i)%12||12}</span>`).join('')}</div>`+
+ DAYS.map(d=>`<div class="day" style="--n:${N}">${ev.filter(e=>e.d.includes(d)).map(e=>`<div class="b ${e.k}" style="top:${(e.s-lo)/(hi-lo)*100}%;height:${(e.e-e.s)/(hi-lo)*100}%" title="${esc(e.t)} ${tm(e.s)}–${tm(e.e)}">${esc(e.t)}</div>`).join('')}</div>`).join('')}
+const mine=()=>state.kept.flatMap(k=>secs(k).flatMap(s=>s.meets.map(m=>({...m,t:k.id,k:k.id===state.done?'try':''})))).concat(state.busy.map(m=>({...m,t:'Busy',k:'busy'})));
+
+function draw(){
+ save();const n=state.step,was=document.activeElement?.id;
+ $('start').hidden=!n;$('result').hidden=!!n;
+ if(n){for(const i of[1,2,3])$('p'+i).hidden=i!==n;$('back').hidden=n===1&&!editing;$('name').hidden=!$('back').hidden;$('back').textContent=editing?'Cancel':'Back';$('nof').textContent=editing?'':n+' of 3';$('prog').hidden=editing;[...$('prog').children].forEach((x,i)=>x.classList.toggle('on',i<n));$('n2').textContent=editing?'Update results':'Continue';$('n3').textContent=editing?'Update results':'Show open classes'}
+ [draw0,draw1,draw2,draw3][n]();
+ if(was&&document.activeElement===document.body)$(was)?.focus({preventScroll:true})}
+function draw1(){hits($('t'),$('to'));$('demo').hidden=!D.meta.sample}
+function draw2(){
+ const f=by[state.full],all=reqs(),cols=[...new Set(all.map(r=>suf(r[0])).filter(Boolean))].sort((a,b)=>(COL[a]||a).localeCompare(COL[b]||b));
+ $('colw').hidden=!cols.length;$('col').innerHTML='<option value="">All colleges</option>'+cols.map(c=>`<option value="${esc(c)}">${esc(COL[c]||c)}</option>`).join('');$('col').value=state.col;
+ $('nohint').textContent=f&&!f.req.length?`${f.id} isn't listed for a college requirement. If it's for your major, ask your advisor what can replace it.`:'';
+ const same=f&&f.req.length?f.req.filter(r=>!state.col||suf(r.v)===state.col):[],list=all.filter(r=>(!state.col||suf(r[0])===state.col)&&!(same.length===1&&same[0].v===r[0]));
+ if(state.fr==='='&&!same.length&&!state.any){state.fr=''}
+ const o=(v,b,s,w)=>`<button data-r="${esc(v)}" id="r-${esc(v||'any')}"${w?' class="w"':''} aria-pressed="${v==='*'?!!state.any&&!state.fr:state.fr===v}"><b>${esc(b)}</b>${s?`<span class="sm mid">${esc(s)}</span>`:''}</button>`;
+ $('opts').innerHTML=(same.length?o('=',same.map(r=>r.d).join(' or '),'Same as '+f.id,1):'')+list.map(([v,d])=>o(v,d,d===v?'':v)).join('')+o('*','Anything open','I just need the credits',1);
+ for(const x of['fc','fl','fe'])$(x).value=state[x];
+ $('n2').disabled=!state.fr&&!state.any;$('n2').style.opacity=$('n2').disabled?.5:1}
+function draw3(){
+ hits($('q'),$('qo'));
+ $('kept').innerHTML=state.kept.map((k,i)=>{const c=by[k.id],cl=clash(secs(k).flatMap(s=>s.meets),busy(k));
+  return`<div class="row"><div><h3>${esc(c.id)} ${esc(c.title)}</h3>${types(c.groups[k.g]).map((t,j)=>t.length>1?`<select id="s${i}-${j}" data-k="${i}" data-j="${j}" aria-label="${esc(c.id)} ${esc(t[0].ty)} section">${t.map(s=>`<option value="${esc(s.nbr)}"${k.nbrs.includes(s.nbr)?' selected':''}>${esc(s.ty)} ${esc(s.sec)}: ${esc(when(s).replace(/–\d+(:\d+)? [AP]M/g,''))}</option>`).join('')}</select>`:`<p class="sm mid">${esc(when(t[0]))}</p>`).join('')}${cl?'<p class="sm">Overlaps something else in your week.</p>':''}</div><button class="txt sm" data-rm="${i}" aria-label="Remove ${esc(c.id)}">Remove</button></div>`}).join('')+
+  state.busy.map((b,i)=>`<div class="row"><div>Busy ${DN[b.d]} ${tm(b.s)}–${tm(b.e)}</div><button class="txt sm" data-rb="${i}" aria-label="Remove busy time">Remove</button></div>`).join('');
+ week($('g3'),mine())}
+function draw0(){
+ const f=by[state.full],R=new Map(reqs());
+ $('vfull').textContent=f?f.id:'No class chosen';
+ const rq=state.fr==='='&&f?f.req.filter(r=>!state.col||suf(r.v)===state.col).map(r=>r.d).join(' or '):R.get(state.fr);
+ $('vneed').textContent=[rq||'Anything open',state.fc&&state.fc+(state.fc==='1'?' credit':' credits'),state.fl&&state.fl+'000 level'+(state.fl==='5'?' or above':''),+state.fe&&'not before '+tm(+state.fe)].filter(Boolean).join(', ');
+ $('vkeep').textContent=[...state.kept.map(k=>k.id.replace(' ','\u00a0')),...(state.busy.length?['busy time']:[])].join(', ')||'Nothing yet';
+ $('foot').textContent=(D.meta.sample?'These are made-up sample classes. ':`Classes downloaded ${new Date(D.meta.fetched).toLocaleString()}. `)+'Unofficial student project. Seats change quickly and some classes are limited by major or year, so check the live listing before you enroll. Your schedule stays in this browser.';
+ $('dock').innerHTML='';$('others').hidden=true;$('cols').classList.remove('two');
+ const d=by[state.done];
+ if(d){$('pick').innerHTML=`<h1 tabindex="-1">${esc(d.id)} is in your week</h1><p>You're not enrolled yet. Add it in Student Center to claim the seat.</p>`;$('dock').innerHTML='<button id="undo">Undo</button><button id="again">Start over</button>';week($('grid'),mine());return}
+ const{out,n}=find(),at=Math.max(0,out.findIndex(o=>o.c.id===tryId)),hit=out[at];tryId=hit?.c.id??null;
+ week($('grid'),mine().concat(hit?hit.r.secs.flatMap(s=>s.meets.map(m=>({...m,t:hit.c.id,k:'try'}))):[]));
+ if(!hit){$('pick').innerHTML=`<h1 tabindex="-1">No open class fits yet</h1><p>${!n.match?'Nothing matches that requirement with your other limits.':!n.open?`${n.match} match, but none has open seats in every part it needs.`:`${n.open} have seats, but they overlap your week or have no listed time.`}</p>`;$('dock').innerHTML=n.open?'<button class="go" data-go="3">Change classes I\'m keeping</button>':'<button class="go" data-go="2">Change requirement</button>';return}
+ const{c,r}=hit;
+ $('pick').innerHTML=`<p class="mid" style="margin:0">${at+1} of ${out.length} open ${out.length===1?'class':'classes'} that fit${out.length===1?'s':''}</p><h1 tabindex="-1">${esc(c.id)} ${esc(c.title)}</h1><p>${r.secs.map(s=>esc((r.secs.length>1?s.ty+' ':'')+when(s))).join('<br>')}</p><p class="mid sm">${esc(about(c))}</p>${D.meta.sample?'':`<p class="sm"><a target="_blank" rel="noopener" href="https://classes.cornell.edu/browse/roster/${encodeURIComponent(D.meta.roster)}/class/${c.id.split(' ').map(encodeURIComponent).join('/')}">Check live listing</a></p>`}${c.pre||c.lim?`<details class="sm"><summary>Prerequisites and limits</summary>${c.pre?`<p>Prerequisites: ${esc(c.pre)}</p>`:''}${c.lim?`<p>Enrollment priority: ${esc(c.lim)}</p>`:''}</details>`:''}`;
+ $('dock').innerHTML=(out.length>1?'<button id="next">Next match</button>':'')+'<button class="go" id="use">Add to my week</button>';
+ if(out.length>1){$('others').hidden=false;$('cols').classList.add('two');$('count').textContent=`All ${out.length} matches, closest first`;
+  if(at>=shown)shown=at+1;
+  $('list').innerHTML=out.slice(0,shown).map(({c,r},i)=>`<button id="o${i}" data-try="${esc(c.id)}" aria-pressed="${i===at}"><h3>${esc(c.id)} ${esc(c.title)}</h3><span class="sm mid">${r.secs.map(s=>esc(when(s))).join('<br>')}</span></button>`).join('');$('more').hidden=out.length<=shown}}
+
+function hits(inp,box){
+ const w=inp.value.trim().toLowerCase(),first=inp.id==='t';let m=[],h='';
+ if(w)m=D.courses.filter(c=>(c.id+' '+c.title).toLowerCase().includes(w)||c.id.replace(' ','').toLowerCase().startsWith(w.replace(/\s/g,''))).filter(c=>first||(c.id!==state.full&&!state.kept.some(k=>k.id===c.id))).slice(0,8);
+ else if(D.meta.sample){m=first?D.courses.filter(c=>!combo(c,[],s=>s.open==='O')):D.courses.filter(c=>c.id!==state.full&&!state.kept.some(k=>k.id===c.id)).slice(0,state.kept.length?0:3);h=m.length?(first?'Sample classes that are full':'Sample classes to try'):''}
+ box.innerHTML=(h?`<p class="sm mid hint">${h}</p>`:'')+(m.map(c=>`<button data-id="${esc(c.id)}"><b>${esc(c.id)} ${esc(c.title)}</b><span class="sm mid">${esc(first?about(c):c.groups[0].secs.filter((s,i,a)=>a.findIndex(x=>x.ty===s.ty)===i).map(when).join('; '))}</span></button>`).join('')||(w?'<p class="mid hint">No class matches that. Try the code, like XDAT 3120.</p>':''))}
+function search(inp,box,pick){
+ inp.addEventListener('input',()=>hits(inp,box));
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(inp.value.trim())box.querySelector('button')?.click()}});
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){inp.value='';pick(b.dataset.id)}})}
+const start0=()=>({kept:[],busy:[],full:null,fr:'',any:false,fc:'',fl:'',fe:'0',col:'',done:null,step:1});
+function use(data){
+ if(!data||!Array.isArray(data.courses)||!data.courses.length||!data.meta)throw Error('This is not a roster file made by fetch_roster.py.');
+ D=data;by=Object.fromEntries(D.courses.map(c=>[c.id,c]));state=start0();editing=false;tryId=null;shown=20;
+ try{const s=JSON.parse(localStorage.getItem(key()));if(s)state={...state,...s}}catch{}
+ state.kept=state.kept.filter(k=>by[k.id]?.groups[k.g]&&secs(k).length===k.nbrs.length);if(!by[state.full]){state.full=null;if(state.fr==='=')state.fr=''}
+ if(!state.kept.some(k=>k.id===state.done))state.done=null;if(!state.step&&!ready())state.step=1;
+ $('srcText').textContent=D.meta.sample?'':`${D.courses.length} classes from roster ${D.meta.roster}, downloaded ${new Date(D.meta.fetched).toLocaleString()}.`+(D.courses.some(c=>c.groups.some(g=>g.secs.some(s=>s.open==='O')))?'':' No open seats were found in this file, so check the seat data.');
+ setHash();draw()}
+
+search($('t'),$('to'),id=>{state.done=null;state.full=id;state.kept=state.kept.filter(k=>k.id!==id);state.any=false;state.fr=by[id].req.length?'=':'';tryId=null;if(editing&&!by[id].req.length)goTo(2);else nextStep(2)});
+search($('q'),$('qo'),id=>{state.done=null;keep(id);draw();$('q').focus()});
+$('nofull').addEventListener('click',()=>{state.done=state.full=null;if(state.fr==='=')state.fr='';editing=false;goTo(2)});
+$('back').addEventListener('click',()=>{if(editing){editing=false;goTo(ready()?0:1)}else goTo(state.step-1)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const v=b.dataset.r;state.any=v==='*';state.fr=state.any?'':v;state.done=tryId=null;draw()});
+$('col').addEventListener('change',e=>{state.col=e.target.value;const f=by[state.full];if(state.fr&&state.fr!=='='&&state.col&&suf(state.fr)!==state.col)state.fr='';if(!state.fr&&!state.any&&f?.req.some(r=>!state.col||suf(r.v)===state.col))state.fr='=';draw()});
+for(const x of['fc','fl','fe'])$(x).addEventListener('change',e=>{state[x]=e.target.value;state.done=null;draw()});
+$('n2').addEventListener('click',()=>nextStep(3));$('n3').addEventListener('click',()=>{editing=false;shown=20;goTo(0)});
+$('kept').addEventListener('click',e=>{const a=e.target.closest('[data-rm]'),b=e.target.closest('[data-rb]');if(a)state.kept.splice(+a.dataset.rm,1);else if(b)state.busy.splice(+b.dataset.rb,1);else return;state.done=null;draw()});
+$('kept').addEventListener('change',e=>{const s=e.target;if(!s.dataset.k)return;state.kept[+s.dataset.k].nbrs[+s.dataset.j]=s.value;state.done=null;draw()});
+$('bf').addEventListener('submit',e=>{e.preventDefault();const s=$('bs').value,t=$('be').value;if(!s||!t||mins(s)>=mins(t)){$('bm').textContent='The end time needs to be after the start time.';return}$('bm').textContent='';state.done=null;state.busy.push({d:$('bd').value,s:mins(s),e:mins(t)});draw()});
+$('result').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),l=e.target.closest('[data-try]'),i=e.target.id;
+ if(g){editing=true;return goTo(+g.dataset.go)}
+ if(l){tryId=l.dataset.try;draw();if($('week').getBoundingClientRect().top<0)$('week').scrollIntoView();return}
+ if(i==='next'){const o=find().out,k=o.findIndex(x=>x.c.id===tryId);tryId=o[(k+1)%o.length].c.id;draw()}
+ if(i==='use'){const o=find().out.find(o=>o.c.id===tryId);state.kept.push({id:o.c.id,g:o.r.g,nbrs:o.r.secs.map(s=>s.nbr)});state.done=o.c.id;goTo(0)}
+ if(i==='undo'){tryId=state.done;state.kept=state.kept.filter(k=>k.id!==state.done);state.done=null;goTo(0)}
+ if(i==='again'){Object.assign(state,{done:null,full:null,fr:'',any:false,fc:'',fl:''});editing=false;goTo(1)}
+ if(i==='more'){shown+=20;draw()}});
+$('ex').addEventListener('click',()=>{Object.assign(state,start0(),{full:'XINF 2010',fr:'='});['XDAT 3120','XINF 3150','XPOL 1410'].forEach(keep);goTo(0)});
+$('pickf').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{use(JSON.parse(await f.text()))}catch(x){$('srcText').textContent="Couldn't load that file. "+(x instanceof SyntaxError?'It is not valid JSON.':x.message)}e.target.value=''});
+// The phone's back button moves between questions.
+addEventListener('hashchange',()=>{const n=NAMES.indexOf(location.hash.slice(1));if(n<0||n===state.step)return;if(n===0&&!ready()){setHash();return}editing=false;state.step=n;draw();scrollTo(0,0)});
+// Real classes load by themselves when roster.json is hosted beside this page. Otherwise show the samples.
+fetch('roster.json').then(r=>r.ok?r.json():null).then(d=>{use(d||sample);$('pickf').hidden=!!d}).catch(()=>use(sample)).finally(()=>$('load').hidden=true);
+}
+</script>
+</body>
+</html>

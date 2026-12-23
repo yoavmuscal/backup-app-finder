@@ -1,0 +1,7 @@
+public/roster.json
+roster.json
+node_modules/
+.wrangler/
+.dev.vars
+__pycache__/
+.DS_Store
