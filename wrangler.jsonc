@@ -5,6 +5,8 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" },
+  // Anonymous step counts. Read them with counts.py.
+  "analytics_engine_datasets": [{ "binding": "COUNTS", "dataset": "class_finder_steps" }],
   // Two refreshes a day, in UTC: 10:47 AM and 8:47 PM Eastern (an hour later in summer).
   "triggers": { "crons": ["47 1,15 * * *"] }
 }

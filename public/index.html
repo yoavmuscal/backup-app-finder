@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
 <style>
 /* Dark blue in every theme. White is reserved for the next step and the class you could take. */
-:root{color-scheme:dark;--bg:#0a1f4d;--deep:#071638;--lift:#15316e;--line:#3a5596;--grid:#234284;--keep:#3565c9;--ink:#eef3ff;--mid:#b4c4ea}
+:root{color-scheme:dark;--bg:#0a1f4d;--deep:#071638;--lift:#15316e;--line:#5f7dc2;--grid:#234284;--keep:#3565c9;--ink:#eef3ff;--mid:#b4c4ea}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1152px;margin:auto;padding-inline:clamp(20px,5vw,64px)}
@@ -41,18 +41,18 @@ label{display:block;font-size:14px;color:var(--mid)}label select,label input{dis
 summary{cursor:pointer;padding:14px 0;min-height:48px}
 .fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end;padding-bottom:8px}
 .row{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.row select{margin-top:8px}.row>button,.sum button{flex:none}
-.ask{flex:1;display:flex}#sweek{display:none}.grid.mini{margin-top:20px}.mini .day,.mini .hrs{height:264px}.mini .b{font-size:12px;line-height:1.05;padding:1px 4px}
+.ask{flex:1;display:flex}#sweek{display:none}.grid.mini{margin-top:20px}.mini .day,.mini .hrs{height:calc(var(--n)*33px)}.mini .b{font-size:12px;line-height:1.05;padding:1px 4px}
 @media(min-width:900px){.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:72px;align-items:stretch}.step{max-width:none}#sweek{display:block;margin-top:clamp(28px,7vh,72px)}#g3{position:sticky;top:24px}.grid.mini{display:none}}
 </style>
 <p id="load" class="wrap mid" role="status" style="padding-block:32px">Loading classes…</p>
 <div id="start" class="wrap" hidden>
 <div class="bar"><b id="name">Backup class finder</b><button class="txt" id="back" hidden>Back</button><span class="mid" id="nof"></span></div>
 <div class="prog" id="prog" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="ask"><section class="step" id="p1"><h1 tabindex="-1">Which class is full?</h1><p class="mid">Find an open class that fits your week and counts for the same requirement.</p>
+<div class="ask"><section class="step" id="p1"><h1 tabindex="-1">Which class is full?</h1><p class="mid">For Cornell add/drop. Find an open class that fits your week and counts for the same requirement.</p>
 <label class="big">Class code or title<input id="t" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="hits" id="to"></div>
 <div style="margin-top:12px"><button class="txt" id="nofull">I just need a requirement</button></div>
 <div style="margin-top:auto;padding:32px 0 24px" class="sm mid"><p>No login. Your schedule stays in this browser.</p><p id="demo">You're trying it with made-up sample classes. <button class="txt sm" id="ex" style="min-height:0;padding:4px 0">See a finished example</button></p><button class="txt sm" id="pickf">Load real classes (roster.json)</button><input type="file" id="file" accept=".json,application/json" aria-label="Load roster file" tabindex="-1" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"><p id="srcText" role="status"></p></div></section>
-<section class="step" id="p2"><h1 tabindex="-1">What does the replacement need to count for?</h1>
+<section class="step" id="p2"><h1 tabindex="-1">What does the replacement need to count for?</h1><p id="stillopen" hidden></p>
 <label class="big" id="colw">Your college<select id="col"></select></label><p class="mid" id="nohint" role="status"></p>
 <div class="pickreq" id="opts"></div>
 <details><summary>Set credits, level or start time</summary><div class="fs">
@@ -64,7 +64,7 @@ summary{cursor:pointer;padding:14px 0;min-height:48px}
 <label class="big">Add a class<input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code or title"></label><div class="hits" id="qo"></div><div class="grid mini" id="g3m"></div>
 <div id="kept" style="margin-top:8px"></div>
 <details><summary>Add work, practice or other busy times</summary><form class="fs" id="bf">
-<label>Day<select id="bd"><option value="M">Monday</option><option value="T">Tuesday</option><option value="W">Wednesday</option><option value="R">Thursday</option><option value="F">Friday</option></select></label>
+<label>Day<select id="bd"><option value="M">Monday</option><option value="T">Tuesday</option><option value="W">Wednesday</option><option value="R">Thursday</option><option value="F">Friday</option><option value="S">Saturday</option><option value="U">Sunday</option></select></label>
 <label>From<input type="time" id="bs" value="16:00"></label><label>To<input type="time" id="be" value="18:00"></label><button>Add busy time</button></form><p class="sm" id="bm" role="status"></p></details>
 <div class="end"><button class="go" id="n3">Show open classes</button></div></section><aside id="sweek" aria-label="Your week"><div class="grid" id="g3"></div></aside></div>
 </div>
@@ -73,23 +73,23 @@ summary{cursor:pointer;padding:14px 0;min-height:48px}
 .sum .wrap>div{display:flex;justify-content:space-between;align-items:center;gap:12px}@media(min-width:900px){.sum .wrap>div{justify-content:start}}
 .sum span{display:block;font-size:14px;color:var(--mid);line-height:1.25}.sum b{font-weight:500;line-height:1.3;display:block}
 .cols{display:grid;gap:36px;padding-block:24px 32px}@media(min-width:900px){.cols{padding-top:36px}}
-#pick h1{font-size:clamp(30px,3.6vw,40px);font-weight:600;margin-top:4px}#pick h1.code{font-size:clamp(44px,5.4vw,64px);letter-spacing:-.02em;line-height:1}#pick .ttl{font-size:19px;font-weight:500;line-height:1.3;margin-top:8px}#pick .live{display:inline-block;padding:10px 0}#pick p{margin-top:6px}#pick .acts{margin-top:18px}
-.grid{display:grid;grid-template-columns:30px repeat(5,minmax(0,1fr));margin-top:20px}.grid .h{font-size:14px;color:var(--mid);padding:0 0 6px 6px}
-.day,.hrs{position:relative;height:clamp(270px,38vh,380px)}@media(min-width:900px){.day,.hrs{height:clamp(380px,56vh,520px)}}
+#pick h1{font-size:clamp(30px,3.6vw,40px);font-weight:600;margin-top:4px}#pick h1.code{font-size:clamp(44px,5.4vw,64px);letter-spacing:-.02em;line-height:1}#pick .ttl{font-size:19px;font-weight:500;line-height:1.3;margin-top:8px}#pick .live{display:inline-block;padding:10px 0}#pick p{margin-top:6px}#pick .acts{margin-top:18px}#pick #all{min-height:44px;margin-left:6px}.nbr{display:flex;flex-wrap:wrap;gap:4px 28px}.nbr b{display:block;font-size:30px;font-weight:600;line-height:1.1;user-select:all}
+.grid{display:grid;grid-template-columns:30px repeat(var(--c,5),minmax(0,1fr));margin-top:20px}.grid .h{font-size:14px;color:var(--mid);padding:0 0 6px 6px}
+.day,.hrs{position:relative;height:max(clamp(270px,38vh,380px),calc(var(--n)*36px))}@media(min-width:900px){.day,.hrs{height:max(clamp(380px,56vh,520px),calc(var(--n)*36px))}}
 .day{border-left:1px solid var(--grid);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% calc(100%/var(--n))}
 .hrs span{position:absolute;right:8px;font-size:13px;color:var(--mid);line-height:1}
-.b{position:absolute;inset-inline:2px;border-radius:3px;background:var(--keep);color:#fff;font-size:13px;line-height:1.1;padding:2px 5px;overflow:hidden}
-.b.busy{background:var(--deep);border:1px dashed var(--line);color:var(--mid)}.b.gone{background:none;border:1px dashed var(--mid);color:var(--mid);text-decoration:line-through}.b.try{background:#fff;color:#0a1f4d;font-weight:600;z-index:2}
+.b{position:absolute;border-radius:3px;background:var(--keep);color:#fff;font-size:13px;line-height:1.1;padding:2px 5px;overflow:hidden}
+.wide .b{font-size:11px;padding:2px 3px}.b.busy{background:var(--deep);border:1px dashed var(--line);color:var(--mid)}.b.gone{background:none;border:1px dashed var(--mid);color:var(--mid);text-decoration:line-through}.b.try{background:#fff;color:#0a1f4d;font-weight:600;z-index:2}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:899px){.dock{position:sticky;bottom:0;z-index:4;background:linear-gradient(transparent,var(--bg) 16px);padding:24px 0 16px;flex-wrap:nowrap}.dock>*{flex:1 1 0;min-height:56px;padding-inline:8px}.dock .go{flex-grow:1.5}}
-@media(min-width:900px){#week{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto 1fr;column-gap:56px}#week .grid{grid-column:2;grid-row:1/3;margin-top:0}#week .dock{align-self:start;margin-top:24px}#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}#list button{display:flex;flex-direction:column;justify-content:flex-start}}
-#list button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 14px}#list h3 span{font-weight:400}#list button:hover,#list button[aria-pressed=true]{background:var(--lift)}
+@media(min-width:900px){#week{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto 1fr;column-gap:56px}#week .grid{grid-column:2;grid-row:1/3;margin-top:0}#week .dock{align-self:start;margin-top:24px}#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}}
+#list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 14px}#list h3 span{font-weight:400}#list button:hover,#list button[aria-pressed=true]{background:var(--lift)}
 a{color:inherit;text-underline-offset:4px}.foot{padding-block:8px 32px}.foot p{max-width:75ch}
 </style>
 <div id="result" hidden>
 <div class="sum"><div class="wrap"><div><p><span>Full</span><b id="vfull"></b></p><button class="txt sm" data-go="1" aria-label="Change full class">Change</button></div><div><p><span>Needs to count for</span><b id="vneed"></b></p><button class="txt sm" data-go="2" aria-label="Change requirement">Change</button></div><div><p><span>Keeping</span><b id="vkeep"></b></p><button class="txt sm" data-go="3" aria-label="Change classes you're keeping">Change</button></div></div></div>
 <main class="wrap cols" id="cols"><section id="week"><div id="pick" aria-live="polite"></div><div class="grid" id="grid"></div><div class="acts dock" id="dock"></div></section>
-<section id="others"><h2 class="mid" id="count" style="font-size:16px;font-weight:400;padding-bottom:12px"></h2><div id="list"></div><button id="more" class="txt" hidden>Show more</button></section></main>
+<section id="others"><h2 class="mid" id="count" tabindex="-1" style="font-size:16px;font-weight:400;padding-bottom:12px"></h2><div id="list"></div><button id="more" class="txt" hidden>Show more</button></section></main>
 <footer class="wrap foot sm mid"><p id="foot"></p></footer></div>
 <script>
 {
@@ -125,10 +125,18 @@ XDAT 2800|Mapping with data|3|Data & math,Arts|LEC MW 16:30-17:45 O`;
 const sample={meta:{sample:true,roster:'sample'},courses:S.split('\n').map((l,i)=>{const[id,title,cr,rq,ss]=l.split('|');
  return{id,title,cr:[+cr,+cr],req:rq.split(',').map(r=>({v:r,d:r})),groups:[{opt:[],secs:ss.split(';').map((s,j)=>{const[ty,d,t,o]=s.split(' '),[a,b]=t.split('-');return{ty,sec:String(j+1).padStart(3,'0'),nbr:String(i*10+j),open:o,meets:[{d,s:mins(a),e:mins(b)}]}})}]}})};
 
+// Anonymous counts, live site only. Sends the name of a step, at most once per page load: no class, schedule or ID.
+const local=['localhost','127.0.0.1',''].includes(location.hostname),counted=new Set();
+function count(step){
+ if(local||counted.has(step)||navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
+ counted.add(step);try{navigator.sendBeacon('/step',step)}catch{}}
+
 let D,by,state,tryId=null,shown=20;
 const key=()=>'bcf3:'+D.meta.roster;
 const save=()=>{try{localStorage.setItem(key(),JSON.stringify(state))}catch{}};
-const clash=(a,b)=>a.some(x=>b.some(y=>[...x.d].some(d=>y.d.includes(d))&&x.s<y.e&&y.s<x.e));
+// Meetings carry dates (w) only when they don't run all semester. No dates means it could overlap anything.
+const sameDates=(x,y)=>!x.w||!y.w||x.w[0]<=y.w[1]&&y.w[0]<=x.w[1];
+const clash=(a,b)=>a.some(x=>b.some(y=>[...x.d].some(d=>y.d.includes(d))&&x.s<y.e&&y.s<x.e&&sameDates(x,y)));
 const types=g=>{const m={};for(const s of g.secs)if(!g.opt.includes(s.ty))(m[s.ty]??=[]).push(s);return Object.values(m)};
 const secs=k=>{const g=by[k.id].groups[k.g];return k.nbrs.map(n=>g.secs.find(s=>s.nbr===n)).filter(Boolean)};
 const busy=skip=>[...state.busy,...state.kept.filter(k=>k!==skip).flatMap(k=>secs(k).flatMap(s=>s.meets))];
@@ -146,6 +154,11 @@ const switches=early=>state.kept.flatMap(k=>{const now=secs(k),B=busy(k);return 
  const taken=[...B,...now.filter(s=>s!==from).flatMap(s=>s.meets)];
  return by[k.id].groups[k.g].secs.filter(s=>s.ty===from.ty&&s!==from&&s.open==='O'&&s.meets.length&&s.meets.every(m=>m.s>=early)&&!clash(s.meets,taken)).map(to=>({k,i,from,to,taken:[...taken,...to.meets]}))})});
 const grad=c=>!!c.career&&c.career!=='UG';
+const level=c=>+c.id.split(' ')[1]?.[0]||0;
+// How likely is it that a student can't take this? 2: needs permission, an application or a certain group.
+// 1: check a prerequisite or priority rule first. 0: nothing listed.
+const HARD=/limited to|restricted|application|must (submit|apply)|permission|to apply/i,EASY=/undergraduate|pre-enrollment|open to (all|other)/i,SOFT=/priority|preference|limited|reserv|restrict|not open/i;
+const barrier=(c,ss)=>{const T=[c.lim||'',...ss.flatMap(s=>s.note||[])];return ss.some(s=>s.con)||T.some(t=>HARD.test(t)&&!EASY.test(t))?2:c.pre||T.some(t=>SOFT.test(t))?1:0};
 function find(){
  const f=by[state.full],want=state.fr,B=busy(),n={match:0,open:0,fit:0};
  const early=+state.fe,out=[],near=[];
@@ -156,32 +169,35 @@ function find(){
   if(c.id===state.full||state.kept.some(k=>k.id===c.id))continue;
   if(want&&!c.req.some(r=>r.v===want))continue;
   if(state.fc&&!(c.cr[0]<=+state.fc&&c.cr[1]>=+state.fc))continue;
-  const lv=+c.id.split(' ')[1]?.[0];if(state.fl&&(state.fl==='5'?lv<5:lv!==+state.fl))continue;
+  const lv=level(c);if(state.fl&&(state.fl==='5'?lv<5:lv!==+state.fl))continue;
   if(!c.groups.some(okGroup))continue;
   n.match++;
   if(!combo(c,[],open,okGroup))continue;n.open++;
-  const r=combo(c,B,fits,okGroup);if(!r){near.push(c);continue}
+  const r=combo(c,B,s=>fits(s)&&!s.con&&!s.note,okGroup)||combo(c,B,fits,okGroup);if(!r){near.push(c);continue}
   add(c,r)}
  // Nothing fits the week as it is, so see what fits if one kept class moves to another section.
  if(!out.length&&near.length){const W=switches(early);for(const c of near)for(const sw of W){const r=combo(c,sw.taken,fits,okGroup);if(r){add(c,r,sw);break}}}
- // Graduate classes go last, unless the full class is one.
- const late=c=>grad(c)&&!(f&&grad(f));
- out.sort((a,b)=>late(a.c)-late(b.c)||b.score-a.score||a.c.id.localeCompare(b.c.id));
+ // Best first: undergraduate, fewest barriers, same credits, closest level, most shared requirements, same subject.
+ out.sort((a,b)=>{for(let i=0;i<a.rank.length;i++)if(a.rank[i]!==b.rank[i])return a.rank[i]-b.rank[i];return a.c.id.localeCompare(b.c.id)});
  // One class under two codes is one suggestion: keep the best ranked.
  const twin=(a,b)=>(a.c.groups[a.r.g].same||[]).includes(b.c.id)&&(b.c.groups[b.r.g].same||[]).includes(a.c.id)&&a.r.secs.map(when).join()===b.r.secs.map(when).join();
  const one=[];for(const o of out)if(!one.some(p=>twin(o,p)))one.push(o);
  return{out:one,n}
- function add(c,r,sw){const same=f?c.req.filter(q=>f.req.some(x=>x.v===q.v)).length:0;
-  out.push({c,r,sw,score:same*10+(f&&c.id.split(' ')[0]===f.id.split(' ')[0]?5:0)-r.secs.length})}}
-const when=s=>s.meets.map(m=>[...m.d].map(d=>DN[d]||d).join(', ')+' '+tm(m.s)+'–'+tm(m.e)).join('; ')||'time not listed';
+ function add(c,r,sw){out.push({c,r,sw,rank:[grad(c)&&!(f&&grad(f))?1:0,barrier(c,r.secs),f&&!(c.cr[0]<=f.cr[0]&&c.cr[1]>=f.cr[0])?1:0,Math.abs(level(c)-(f?level(f):1)),
+  f?-counts(c).filter(q=>f.req.some(x=>x.v===q.v)).length:0,f&&c.id.split(' ')[0]===f.id.split(' ')[0]?0:1]})}}
+const when=s=>[...new Set(s.meets.map(m=>[...m.d].map(d=>DN[d]||d).join(', ')+' '+tm(m.s)+'–'+tm(m.e)))].join('; ')||'time not listed';
+const TYPE={LEC:'Lecture',DIS:'Discussion',LAB:'Lab',SEM:'Seminar',STU:'Studio',IND:'Independent study',PRJ:'Project',GTD:'Thesis',RSC:'Research',FLD:'Fieldwork',CLN:'Clinic',PRA:'Practicum',DES:'Design studio',PRS:'Presentation',INT:'Internship'},ty=s=>TYPE[s.ty]||s.ty;
+const live=id=>`https://classes.cornell.edu/browse/roster/${encodeURIComponent(D.meta.roster)}/class/${id.split(' ').map(encodeURIComponent).join('/')}`;
+const hasSeats=c=>!!combo(c,[],s=>s.open==='O'&&!s.loc);
 // What could stop a student from enrolling in this exact suggestion.
-const day=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
-const limits=(c,ss,dates)=>[...new Set([dates?`Runs ${day(dates[0])} to ${day(dates[1])} only, not the whole semester.`:'',grad(c)?'Graduate or professional-level class.':'',...ss.map(s=>s.con?`Needs ${s.con==='D'?'department':'instructor'} permission to enroll.`:''),c.lim||'',...ss.flatMap(s=>s.note||[])])].filter(Boolean);
+const day=t=>new Date(typeof t==='string'?t+'T00:00':t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const part=ss=>{const M=ss.flatMap(s=>s.meets);return M.length&&M.every(m=>m.w)?`Meets ${day(M.map(m=>m.w[0]).sort()[0])} to ${day(M.map(m=>m.w[1]).sort().pop())} only, not the whole semester.`:''};
+const limits=(c,ss)=>[...new Set([part(ss),grad(c)?'Graduate or professional-level class.':'',...ss.map(s=>s.con?`Needs ${s.con==='D'?'department':'instructor'} permission to enroll.`:''),c.lim||'',...ss.flatMap(s=>s.note||[])])].filter(Boolean);
 const cred=c=>c.cr[0]===c.cr[1]?c.cr[0]+(c.cr[0]===1?' credit':' credits'):c.cr[0]+'–'+c.cr[1]+' credits';
 
 // ---- The flow: 1 full class, 2 requirement, 3 classes kept, 0 results ----
 const NAMES=['results','full','requirement','keeping'];
-const COL={AS:'Arts & Sciences',AG:'CALS',HE:'Human Ecology',AAP:'Architecture, Art & Planning',HA:'Hotel',IL:'ILR',EN:'Engineering'};
+const COL={AS:'Arts & Sciences',AG:'CALS',HE:'Human Ecology',AAP:'Architecture, Art & Planning',HA:'Nolan Hotel School',IL:'ILR',EN:'Engineering'};
 const suf=v=>/^[A-Z]+-([A-Z]+)$/.exec(v)?.[1]||'';
 let editing=false;
 const reqs=()=>{const m=new Map();D.courses.forEach(c=>c.req.forEach(r=>m.set(r.v,r.d)));return[...m].sort((a,b)=>a[1].localeCompare(b[1]))};
@@ -194,9 +210,13 @@ function goTo(n,focus=true){state.step=n;setHash();draw();scrollTo(0,0);if(focus
 const nextStep=n=>{if(editing){editing=false;goTo(0)}else goTo(n)};
 const about=c=>cred(c)+(counts(c).length?', counts for '+counts(c).map(r=>r.d).join(', '):'');
 function week(el,ev){
- const lo=Math.min(540,...ev.map(e=>Math.floor(e.s/60)*60)),hi=Math.max(1020,...ev.map(e=>Math.ceil(e.e/60)*60)),N=(hi-lo)/60;
- el.innerHTML='<div></div>'+DAYS.map(d=>`<div class="h">${DN[d]}</div>`).join('')+`<div class="hrs">${Array.from({length:N},(_,i)=>`<span style="top:calc(${i/N*100}% - ${i?6:0}px)">${(lo/60+i)%12||12}</span>`).join('')}</div>`+
- DAYS.map(d=>`<div class="day" style="--n:${N}">${ev.filter(e=>e.d.includes(d)).map(e=>`<div class="b ${e.k}" style="top:${(e.s-lo)/(hi-lo)*100}%;height:${(e.e-e.s)/(hi-lo)*100}%" title="${esc(e.t)} ${tm(e.s)}–${tm(e.e)}">${esc(e.t)}</div>`).join('')}</div>`).join('')}
+ const seen=new Set();ev=ev.filter(e=>{const k=[e.t,e.d,e.s,e.e,e.k].join();return!seen.has(k)&&seen.add(k)});
+ const days=[...DAYS,...['S','U'].filter(d=>ev.some(e=>e.d.includes(d)))];el.style.setProperty('--c',days.length);el.classList.toggle('wide',days.length>5);
+ // Classes at the same time in different halves of the semester sit side by side.
+ const lane=(e,E)=>{const p=e.k==='gone'?[e]:E.filter(o=>o.k!=='gone'&&o.s<e.e&&e.s<o.e).sort((a,b)=>(a.w?.[0]||'').localeCompare(b.w?.[0]||'')),i=p.indexOf(e),w=100/p.length;return`left:calc(${i*w}% + 2px);right:calc(${(p.length-1-i)*w}% + 2px)`};
+ const lo=Math.min(540,...ev.map(e=>Math.floor(e.s/60)*60)),hi=Math.max(1020,...ev.map(e=>Math.ceil(e.e/60)*60)),N=(hi-lo)/60;el.style.setProperty('--n',N);
+ el.innerHTML='<div></div>'+days.map(d=>`<div class="h">${DN[d]}</div>`).join('')+`<div class="hrs">${Array.from({length:N},(_,i)=>`<span style="top:calc(${i/N*100}% - ${i?6:0}px)">${(lo/60+i)%12||12}</span>`).join('')}</div>`+
+ days.map(d=>[d,ev.filter(e=>e.d.includes(d))]).map(([d,E])=>`<div class="day">${E.map(e=>`<div class="b ${e.k}" style="${lane(e,E)};top:${(e.s-lo)/(hi-lo)*100}%;height:${(e.e-e.s)/(hi-lo)*100}%" title="${esc(e.t)} ${tm(e.s)}–${tm(e.e)}${e.w?`, ${day(e.w[0])} to ${day(e.w[1])}`:''}">${esc(e.t)}</div>`).join('')}</div>`).join('')}
 // The full class, crossed out in the week. Only parts with a single section, because we don't know which one was wanted.
 const gone=()=>{const f=by[state.full];return f&&f.groups.length===1?types(f.groups[0]).filter(t=>t.length===1).flatMap(t=>t[0].meets.map(m=>({...m,t:f.id,k:'gone'}))):[]};
 const mine=sw=>state.kept.flatMap(k=>secs(k).map(s=>sw&&k===sw.k&&s===sw.from?sw.to:s).flatMap(s=>s.meets.map(m=>({...m,t:k.id,k:k.id===state.done?'try':''})))).concat(state.busy.map(m=>({...m,t:'Busy',k:'busy'})));
@@ -213,7 +233,8 @@ function draw2(){
  const f=by[state.full],all=reqs(),cols=[...new Set(all.map(r=>suf(r[0])).filter(Boolean))].sort((a,b)=>(COL[a]||a).localeCompare(COL[b]||b));
  $('colw').hidden=!cols.length;$('col').innerHTML='<option value="">Choose your college</option>'+cols.map(c=>`<option value="${esc(c)}">${esc(COL[c]||c)}</option>`).join('');$('col').value=state.col;
  const same=counts(f).map(r=>r.v),list=all.filter(r=>suf(r[0])===state.col).sort((a,b)=>same.includes(b[0])-same.includes(a[0]));
- const hint=!cols.length?'':!state.col?'Each college has its own requirements.':f&&!same.length?`${f.id} isn't listed for any ${COL[state.col]||state.col} requirement. If it's for your major, ask your advisor what can replace it.`:same.length>1?`${f.id} counts for ${same.length} of these. Choose the one you need.`:'';
+ const hint=!cols.length?'':!state.col?"Each college has its own requirements. If yours isn't here, Cornell's roster doesn't list its requirements, so choose Anything open.":f&&!same.length?`${f.id} isn't listed for any ${COL[state.col]||state.col} requirement. If it's for your major, ask your advisor what can replace it.`:same.length>1?`${f.id} counts for ${same.length} of these. Choose the one you need.`:'';
+ const seats=f&&!D.meta.sample&&hasSeats(f);$('stillopen').hidden=!seats;$('stillopen').innerHTML=seats?`${esc(f.id)} had open seats at the last update. <a target="_blank" rel="noopener" href="${live(f.id)}">Check the live listing</a> before you replace it.`:'';
  $('nohint').textContent=hint;$('nohint').hidden=!hint;
  const o=(v,b,s)=>`<button data-r="${esc(v)}" id="r-${esc(v)}" aria-pressed="${v==='*'?!!state.any&&!state.fr:state.fr===v}"><b>${esc(b)}</b>${s?`<span class="sm mid">${esc(s)}</span>`:''}</button>`;
  $('opts').innerHTML=list.map(([v,d])=>o(v,d,same.includes(v)?`${f.id} counts for this`:'')).join('')+o('*','Anything open','I just need the credits');
@@ -221,8 +242,8 @@ function draw2(){
  $('n2').disabled=!ready();$('n2').style.opacity=$('n2').disabled?.5:1}
 function draw3(){
  hits($('q'),$('qo'));
- $('kept').innerHTML=state.kept.map((k,i)=>{const c=by[k.id],cl=clash(secs(k).flatMap(s=>s.meets),busy(k));
-  return`<div class="row"><div><h3>${esc(c.id)} ${esc(c.title)}</h3>${types(c.groups[k.g]).map((t,j)=>t.length>1?`<select id="s${i}-${j}" data-k="${i}" data-j="${j}" aria-label="${esc(c.id)} ${esc(t[0].ty)} section">${t.map(s=>`<option value="${esc(s.nbr)}"${k.nbrs.includes(s.nbr)?' selected':''}>${esc(s.ty)} ${esc(s.sec)}: ${esc(when(s).replace(/–\d+(:\d+)? [AP]M/g,''))}</option>`).join('')}</select>`:`<p class="sm mid">${esc(when(t[0]))}</p>`).join('')}${cl?'<p class="sm">Overlaps something else in your week.</p>':''}</div><button class="txt sm" data-rm="${i}" aria-label="Remove ${esc(c.id)}">Remove</button></div>`}).join('')+
+ $('kept').innerHTML=(state.kept.some(k=>types(by[k.id].groups[k.g]).some(t=>t.length>1))?'<p class="sm" style="padding-top:8px">We guessed some sections. Choose the ones you\'re in.</p>':'')+state.kept.map((k,i)=>{const c=by[k.id],cl=clash(secs(k).flatMap(s=>s.meets),busy(k));
+  return`<div class="row"><div><h3>${esc(c.id)} ${esc(c.title)}</h3>${types(c.groups[k.g]).map((t,j)=>t.length>1?`<select id="s${i}-${j}" data-k="${i}" data-j="${j}" aria-label="${esc(c.id)} ${esc(ty(t[0]))} section">${t.map(s=>`<option value="${esc(s.nbr)}"${k.nbrs.includes(s.nbr)?' selected':''}>${esc(ty(s))} ${esc(s.sec)}: ${esc(when(s).replace(/–\d+(:\d+)? [AP]M/g,''))}</option>`).join('')}</select>`:`<p class="sm mid">${esc(when(t[0]))}</p>`).join('')}${cl?'<p class="sm">Overlaps something else in your week.</p>':''}</div><button class="txt sm" data-rm="${i}" aria-label="Remove ${esc(c.id)}">Remove</button></div>`}).join('')+
   state.busy.map((b,i)=>`<div class="row"><div>Busy ${DN[b.d]} ${tm(b.s)}–${tm(b.e)}</div><button class="txt sm" data-rb="${i}" aria-label="Remove busy time">Remove</button></div>`).join('')}
 function draw0(){
  const f=by[state.full],R=new Map(reqs());
@@ -230,19 +251,20 @@ function draw0(){
  const rq=R.get(state.fr)&&R.get(state.fr)+(COL[state.col]?` (${COL[state.col]})`:'');
  $('vneed').textContent=[rq||'Anything open',state.fc&&state.fc+(state.fc==='1'?' credit':' credits'),state.fl&&state.fl+'000 level'+(state.fl==='5'?' or above':''),+state.fe&&'not before '+tm(+state.fe)].filter(Boolean).join(', ');
  $('vkeep').textContent=[...state.kept.map(k=>k.id.replace(' ','\u00a0')),...(state.busy.length?['busy time']:[])].join(', ')||'Nothing yet';
- $('foot').textContent=(D.meta.sample?'These are made-up sample classes. ':fresh()+' ')+'Unofficial student project. Seats change quickly and some classes are limited by major or year, so check the live listing before you enroll. Your schedule stays in this browser.';
+ $('foot').textContent=(D.meta.sample?'These are made-up sample classes. ':fresh()+' ')+'Unofficial student project. Seats change quickly and some classes are limited by major or year, so check the live listing before you enroll. Your schedule stays in this browser. We only count how many visits reach each step, without names or classes.';
  $('dock').innerHTML='';$('others').hidden=true;
- const d=by[state.done];
- if(d){$('pick').innerHTML=`<h1 tabindex="-1">${esc(d.id)} is in your week</h1><p>You're not enrolled yet. Add it in Student Center to claim the seat.${state.undo?` You'll also need to switch ${esc(state.undo.id)} to its new section.`:''}</p>`;$('dock').innerHTML='<button id="undo">Undo</button><button id="again">Start over</button>';week($('grid'),mine());return}
+ const d=by[state.done],dn=d?secs(state.kept.find(k=>k.id===d.id)):[];
+ if(d){$('pick').innerHTML=`<h1 tabindex="-1">${esc(d.id)} is in your week</h1><p>You're not enrolled yet. To claim the seat, enter ${dn.length>1?'these class numbers':'this class number'} in Student Center:</p><p class="nbr">${dn.map(s=>`<span><b>${esc(s.nbr)}</b> ${esc(ty(s))}</span>`).join('')}</p>${D.meta.sample?'':`<p><a class="live" target="_blank" rel="noopener" href="${live(d.id)}">Check live listing</a></p>`}<p>${state.undo?` You'll also need to switch ${esc(state.undo.id)} to its new section.`:''}</p>`;$('dock').innerHTML='<button id="undo">Undo</button><button id="again">Replace another class</button>';week($('grid'),mine());return}
  const{out,n}=find(),at=Math.max(0,out.findIndex(o=>o.c.id===tryId)),hit=out[at];tryId=hit?.c.id??null;
  week($('grid'),mine(hit?.sw).concat(hit?hit.r.secs.flatMap(s=>s.meets.map(m=>({...m,t:hit.c.id,k:'try'}))):[]));
+ count(!hit?'results: none fit':hit.sw?'results: fit with a switch':'results: some fit');
  if(!hit){$('pick').innerHTML=`<h1 tabindex="-1">No open class fits yet</h1><p>${!n.match?'Nothing matches that requirement with your other limits.':!n.open?`${n.match} match, but none has open seats in every part it needs.`:`${n.open} have seats, but they overlap your week or have no listed time.${state.kept.length?' Switching one section of a class you\'re keeping doesn\'t help either.':''}`}</p>`;$('dock').innerHTML=n.open?'<button class="go" data-go="3">Change classes I\'m keeping</button>':'<button class="go" data-go="2">Change requirement</button>';return}
- const{c,r,sw}=hit,lim=limits(c,r.secs,c.groups[r.g].dates);
- $('pick').innerHTML=`<p class="mid" style="margin:0">${at+1} of ${out.length} open ${out.length===1?'class':'classes'} that fit${out.length===1?'s':''}</p><h1 class="code" tabindex="-1">${esc(c.id)}</h1><p class="ttl">${esc(c.title)}</p><p>${r.secs.map(s=>esc((r.secs.length>1?s.ty+' ':'')+when(s))).join('<br>')}</p><p class="mid sm">${esc(about(c))}</p>${sw?`<p>Fits if you switch ${esc(sw.k.id)} from ${esc(sw.from.ty)} ${esc(sw.from.sec)} to ${esc(sw.to.ty)} ${esc(sw.to.sec)} (${esc(when(sw.to))}).</p>`:''}${lim.map(t=>`<p class="sm">${esc(t)}</p>`).join('')}${D.meta.sample?'':`<p class="sm"><a class="live" target="_blank" rel="noopener" href="https://classes.cornell.edu/browse/roster/${encodeURIComponent(D.meta.roster)}/class/${c.id.split(' ').map(encodeURIComponent).join('/')}">Check live listing</a></p>`}${c.pre?`<details class="sm"><summary>Prerequisites</summary><p>${esc(c.pre)}</p></details>`:''}`;
+ const{c,r,sw}=hit,lim=limits(c,r.secs);
+ $('pick').innerHTML=`<p class="mid" style="margin:0">${at+1} of ${out.length} open ${out.length===1?'class':'classes'} that fit${out.length===1?'s':''}${out.length>1?' <button class="txt" id="all">See all</button>':''}</p><h1 class="code" tabindex="-1">${esc(c.id)}</h1><p class="ttl">${esc(c.title)}</p><p>${r.secs.map(s=>esc((r.secs.length>1?ty(s)+' ':'')+when(s))).join('<br>')}</p><p class="mid sm">${esc(about(c))}</p>${sw?`<p>Fits if you switch ${esc(sw.k.id)} from ${esc(ty(sw.from))} ${esc(sw.from.sec)} to ${esc(ty(sw.to))} ${esc(sw.to.sec)} (${esc(when(sw.to))}).</p>`:''}${lim.map(t=>`<p class="sm">${esc(t)}</p>`).join('')}${D.meta.sample?'':`<p class="sm"><a class="live" target="_blank" rel="noopener" href="${live(c.id)}">Check live listing</a></p>`}${c.pre?`<details class="sm"><summary>Prerequisites</summary><p>${esc(c.pre)}</p></details>`:''}`;
  $('dock').innerHTML=(out.length>1?'<button id="next">Next match</button>':'')+'<button class="go" id="use">Add to my week</button>';
  if(out.length>1){$('others').hidden=false;$('count').textContent=`All ${out.length} matches`;
   if(at>=shown)shown=at+1;
-  $('list').innerHTML=out.slice(0,shown).map(({c,r},i)=>`<button id="o${i}" data-try="${esc(c.id)}" aria-pressed="${i===at}"><h3>${esc(c.id)} <span>${esc(c.title)}</span></h3><span class="sm mid">${r.secs.map(s=>esc(when(s))).join('<br>')}</span></button>`).join('');$('more').hidden=out.length<=shown}}
+  $('list').innerHTML=out.slice(0,shown).map(({c,r},i)=>`<button id="o${i}" data-try="${esc(c.id)}" aria-pressed="${i===at}"><h3>${esc(c.id)} <span>${esc(c.title)}</span></h3><span class="sm mid">${r.secs.map(s=>esc(when(s))).join('<br>')}${barrier(c,r.secs)===2?'<br>Permission or enrollment limits':''}</span></button>`).join('');$('more').hidden=out.length<=shown}}
 
 // Every word typed must start a word in the code or title, so "intro to stat" finds Introductory Statistics.
 const words=s=>s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean),SKIP=new Set(['a','an','and','for','in','of','on','the','to','with']);
@@ -254,7 +276,7 @@ function hits(inp,box){
  const w=inp.value.trim().toLowerCase(),first=inp.id==='t';let m=[],h='';
  if(w)m=look(w).filter(c=>first||(c.id!==state.full&&!state.kept.some(k=>k.id===c.id))).slice(0,8);
  else if(D.meta.sample){m=first?D.courses.filter(c=>!combo(c,[],s=>s.open==='O')):D.courses.filter(c=>c.id!==state.full&&!state.kept.some(k=>k.id===c.id)).slice(0,state.kept.length?0:3);h=m.length?(first?'Sample classes that are full':'Sample classes to try'):''}
- box.innerHTML=(h?`<p class="sm mid hint">${h}</p>`:'')+(m.map(c=>`<button data-id="${esc(c.id)}"><b>${esc(c.id)} ${esc(c.title)}</b><span class="sm mid">${esc(first?about(c):c.groups[0].secs.filter((s,i,a)=>a.findIndex(x=>x.ty===s.ty)===i).map(when).join('; '))}</span></button>`).join('')||(w?'<p class="mid hint">No class matches that. Try the code, like '+esc(D.meta.sample?'XDAT 3120':(by['INFO 1300']||D.courses[0]).id)+'.</p>':''))}
+ box.innerHTML=(h?`<p class="sm mid hint">${h}</p>`:'')+(m.map(c=>`<button data-id="${esc(c.id)}"><b>${esc(c.id)} ${esc(c.title)}</b><span class="sm mid">${esc(first?(hasSeats(c)?'Has open seats':'Full')+', '+about(c):c.groups[0].secs.filter((s,i,a)=>a.findIndex(x=>x.ty===s.ty)===i).map(when).join('; '))}</span></button>`).join('')||(w?'<p class="mid hint">No class matches that. Try the code, like '+esc(D.meta.sample?'XDAT 3120':(by['INFO 1300']||D.courses[0]).id)+'.</p>':''))}
 function search(inp,box,pick){
  inp.addEventListener('input',()=>hits(inp,box));
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(inp.value.trim())box.querySelector('button')?.click()}});
@@ -274,22 +296,24 @@ function use(data){
  $('srcText').textContent=D.meta.sample?'':`${D.courses.length.toLocaleString()} classes for ${term()}. ${fresh()}`+(D.courses.some(c=>c.groups.some(g=>g.secs.some(s=>s.open==='O')))?'':' No open seats were found in this file, so check the seat data.');
  setHash();draw()}
 
-search($('t'),$('to'),id=>{state.done=null;state.full=id;state.kept=state.kept.filter(k=>k.id!==id);state.any=false;state.fr=auto();tryId=null;if(editing&&!state.fr)goTo(2);else nextStep(2)});
+search($('t'),$('to'),id=>{count('chose full class');state.done=null;state.full=id;state.kept=state.kept.filter(k=>k.id!==id);state.any=false;state.fr=auto();tryId=null;if(editing&&!state.fr)goTo(2);else nextStep(2)});
 search($('q'),$('qo'),id=>{state.done=null;keep(id);draw();$('q').focus()});
-$('nofull').addEventListener('click',()=>{state.done=state.full=null;editing=false;goTo(2)});
+$('nofull').addEventListener('click',()=>{count('no full class');state.done=state.full=null;editing=false;goTo(2)});
 $('back').addEventListener('click',()=>{if(editing){editing=false;goTo(ready()?0:1)}else goTo(state.step-1)});
 $('opts').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const v=b.dataset.r;state.any=v==='*';state.fr=state.any?'':v;state.done=tryId=null;draw()});
 $('col').addEventListener('change',e=>{state.col=e.target.value;state.fr=auto();if(state.fr)state.any=false;state.done=tryId=null;draw()});
 for(const x of['fc','fl','fe'])$(x).addEventListener('change',e=>{state[x]=e.target.value;state.done=null;draw()});
-$('n2').addEventListener('click',()=>nextStep(3));$('n3').addEventListener('click',()=>{editing=false;shown=20;goTo(0)});
+$('n2').addEventListener('click',()=>{count(state.any?'chose anything open':'chose requirement');nextStep(3)});$('n3').addEventListener('click',()=>{editing=false;shown=20;goTo(0)});
 $('kept').addEventListener('click',e=>{const a=e.target.closest('[data-rm]'),b=e.target.closest('[data-rb]');if(a)state.kept.splice(+a.dataset.rm,1);else if(b)state.busy.splice(+b.dataset.rb,1);else return;state.done=null;draw()});
 $('kept').addEventListener('change',e=>{const s=e.target;if(!s.dataset.k)return;state.kept[+s.dataset.k].nbrs[+s.dataset.j]=s.value;state.done=null;draw()});
 $('bf').addEventListener('submit',e=>{e.preventDefault();const s=$('bs').value,t=$('be').value;if(!s||!t||mins(s)>=mins(t)){$('bm').textContent='The end time needs to be after the start time.';return}$('bm').textContent='';state.done=null;state.busy.push({d:$('bd').value,s:mins(s),e:mins(t)});draw()});
 $('result').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),l=e.target.closest('[data-try]'),i=e.target.id;
  if(g){editing=true;return goTo(+g.dataset.go)}
  if(l){tryId=l.dataset.try;draw();if($('week').getBoundingClientRect().top<0)$('week').scrollIntoView();return}
- if(i==='next'){const o=find().out,k=o.findIndex(x=>x.c.id===tryId);tryId=o[(k+1)%o.length].c.id;draw()}
- if(i==='use'){const o=find().out.find(o=>o.c.id===tryId);state.undo=null;if(o.sw){state.undo={id:o.sw.k.id,i:o.sw.i,nbr:o.sw.from.nbr};o.sw.k.nbrs[o.sw.i]=o.sw.to.nbr}state.kept.push({id:o.c.id,g:o.r.g,nbrs:o.r.secs.map(s=>s.nbr)});state.done=o.c.id;goTo(0)}
+ if(i==='all'){$('others').scrollIntoView();$('count').focus({preventScroll:true})}
+ if(e.target.closest('.live'))count('live listing');
+ if(i==='next'){count('next match');const o=find().out,k=o.findIndex(x=>x.c.id===tryId);tryId=o[(k+1)%o.length].c.id;draw()}
+ if(i==='use'){count('added class');const o=find().out.find(o=>o.c.id===tryId);state.undo=null;if(o.sw){state.undo={id:o.sw.k.id,i:o.sw.i,nbr:o.sw.from.nbr};o.sw.k.nbrs[o.sw.i]=o.sw.to.nbr}state.kept.push({id:o.c.id,g:o.r.g,nbrs:o.r.secs.map(s=>s.nbr)});state.done=o.c.id;goTo(0)}
  if(i==='undo'){tryId=state.done;state.kept=state.kept.filter(k=>k.id!==state.done);const u=state.undo,k=u&&state.kept.find(k=>k.id===u.id);if(k)k.nbrs[u.i]=u.nbr;state.undo=state.done=null;goTo(0)}
  if(i==='again'){Object.assign(state,{done:null,full:null,fr:'',any:false,fc:'',fl:''});editing=false;goTo(1)}
  if(i==='more'){shown+=20;draw()}});
@@ -300,9 +324,8 @@ $('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
 addEventListener('hashchange',()=>{const n=NAMES.indexOf(location.hash.slice(1));if(n<0||n===state.step)return;if(n===0&&!ready()){setHash();return}editing=false;state.step=n;draw();scrollTo(0,0)});
 // Real classes come from roster.json, made by fetch_roster.py. Made-up samples are only for working on this
 // page locally: a student on the live site must never see them, so there we say the data didn't load.
-const local=['localhost','127.0.0.1',''].includes(location.hostname);
-fetch('roster.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{use(d);$('pickf').hidden=true;$('load').hidden=true}).catch(()=>{
- if(local){use(sample);$('load').hidden=true}else $('load').textContent="Class data didn't load. Check your connection, then reload this page."});
+fetch('roster.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{use(d);count('opened');$('pickf').hidden=true;$('load').hidden=true}).catch(()=>{
+ if(local){use(sample);$('load').hidden=true}else{count('data failed');$('load').textContent="Class data didn't load. Check your connection, then reload this page."}});
 }
 </script>
 </body>

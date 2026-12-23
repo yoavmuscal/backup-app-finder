@@ -10,6 +10,8 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 - The script waits 3 seconds between requests, slower than Cornell requires. Keep it that way.
 - If Cornell refuses a request (401, 403 or 429), stop. Never retry around a block.
 - No accounts. A student's schedule stays in their browser (localStorage) and is never sent anywhere.
+- Count only how many visits reach each step, by the step's name. Never send a class, requirement, schedule or ID. Step names live in `worker.js`, `counts.py` and the page, and a test checks they match.
+- Suggestion order: undergraduate first, then fewest barriers (permission, limits, prerequisites), same credits, closest level, most shared requirements, same subject, then alphabetical.
 - Three questions, one per screen: full class, requirement, classes being kept. Then one suggestion at a time.
 - Requirements belong to one college, so the student picks a college first and then one requirement.
 - The weekly schedule is the main visual. On desktop it sits beside every question; the full class is crossed out in it.
@@ -20,7 +22,7 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 ## Product and hosting
 
 - This is a website, not a mobile app. For now it runs only on Yoav's computer (see "Run it locally").
-- Cloudflare Workers with static assets is planned for later. Nothing is deployed. Do not deploy, create accounts or set up hosting until Yoav asks, and leave `worker.js` and `wrangler.jsonc` as they are.
+- Cloudflare Workers with static assets is planned for later. Nothing is deployed. Yoav creates the account and deploys, following the README. Do not deploy for him.
 - Repository: https://github.com/yoavmuscal/backup-app-finder
 - "Backup class finder" is a working title. Yoav will choose the name, so do not invent one. When he does, change it in `public/index.html` (the title tag, the search description and `#name`), `README.md`, and the User-Agent in `fetch_roster.py`.
 
@@ -30,8 +32,9 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 - `fetch_roster.py`: downloads the roster. Python standard library only.
 - `start.py`: runs the site locally. Calls `fetch_roster.py` when the data is missing or over 12 hours old.
 - `tests/`: offline checks for the download. Run them after changing `fetch_roster.py` or `start.py`.
-- `worker.js`: for later. Starts a rebuild on schedule through the `DEPLOY_HOOK` secret.
-- `wrangler.jsonc`: for later. Cloudflare settings, including the refresh times.
+- `worker.js`: starts a rebuild on schedule through the `DEPLOY_HOOK` secret, and records the step counts.
+- `counts.py`: prints the step counts from the live site. Its token stays in an environment variable.
+- `wrangler.jsonc`: Cloudflare settings, including the refresh times.
 
 `public/roster.json` is generated. Do not commit it, and never commit the deploy hook.
 
@@ -51,11 +54,14 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 - One class can have several codes. `simpleCombinations` links them, and the script saves them as `same`. The page never suggests the full class or a kept class under another code, and shows linked codes once.
 - "Open" does not mean open to everyone. The API gives no reserved seat counts, only text in notes and `catalogEnrollmentPriority`, plus `addConsent`. The script keeps notes that match the `LIMITS` word list, so an oddly worded limit can be missed.
 - Some classes have different requirement codes on the course and on its sections. Use the course's codes: the public class page shows those (checked on AEM 2010 and AMST 2208).
+- Meetings have their own dates. The script saves them (`w`) only when they differ from the most common ones, and the page uses them to check overlaps.
+- Cloudflare's free plan allows 20 minutes per build and 3,000 build minutes a month. Two 10-minute downloads a day use about 600.
+- On 2026-12-23 the schedule, deploy hook, download and new data on the page worked together locally with `wrangler dev`. The hook was a stand-in for Cloudflare's.
 - The page hides classes taught away from Ithaca and ranks graduate and professional classes last.
 
 ## Not checked yet
 
-- The Cloudflare build and scheduled refresh (not needed until hosting starts).
+- The build, deploy hook, schedule and step counts on Cloudflare itself.
 - The page on a real phone. It has only been tested in a browser at phone size.
 
 ## Limits to keep visible to students

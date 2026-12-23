@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import counts
 import fetch_roster
 import start
 
@@ -18,7 +19,8 @@ import start
 def course(subject="INFO", number="2770", **group):
     section = {"ssrComponent": "LEC", "section": "001", "classNbr": 7120, "openStatus": "O", "location": "ITH",
                "addConsent": "N", "notes": [],
-               "meetings": [{"pattern": "TR", "timeStart": "01:25PM", "timeEnd": "02:40PM"}]}
+               "meetings": [{"pattern": "TR", "timeStart": "01:25PM", "timeEnd": "02:40PM",
+                             "startDt": "01/25/2027", "endDt": "05/11/2027"}]}
     section.update(group.pop("section", {}))
     return {"subject": subject, "catalogNbr": number, "titleLong": "A class", "acadCareer": "UG",
             "crseAttrs": [{"crseAttrValue": "SBA-AG", "descr": "AG-Social & Behvl Analysis",
@@ -40,7 +42,8 @@ class Convert(unittest.TestCase):
         self.assertEqual(saved["id"], "INFO 2770")
         self.assertEqual(saved["cr"], [3.0, 3.0])
         self.assertEqual(saved["req"], [{"v": "SBA-AG", "d": "Social and Behavioral Analysis"}])
-        self.assertEqual(saved["groups"][0]["secs"][0]["meets"], [{"d": "TR", "s": 805, "e": 880}])
+        self.assertEqual(saved["groups"][0]["secs"][0]["meets"], [
+            {"d": "TR", "s": 805, "e": 880, "w": ["2027-01-25", "2027-05-11"]}])
 
     def test_other_codes_are_kept(self):
         saved = fetch_roster.convert(course(simpleCombinations=[{"subject": "CS", "catalogNbr": "2770"}]))
@@ -53,10 +56,14 @@ class Convert(unittest.TestCase):
         self.assertEqual(section["note"], ["Enrollment limited to: Cornell Tech students."])
         self.assertEqual((section["con"], section["loc"]), ("I", "NYCTECH"))
 
-    def test_only_short_sessions_get_dates(self):
-        short = course(sessionCode="7W1", sessionBeginDt="01/25/2027", sessionEndDt="03/24/2027")
-        self.assertEqual(fetch_roster.convert(short)["groups"][0]["dates"], ["01/25/2027", "03/24/2027"])
-        self.assertNotIn("dates", fetch_roster.convert(course())["groups"][0])
+    def test_only_part_semester_meetings_keep_dates(self):
+        half = {"meetings": [{"pattern": "MW", "timeStart": "10:10AM", "timeEnd": "11:25AM",
+                              "startDt": "01/25/2027", "endDt": "03/16/2027"}]}
+        courses = [fetch_roster.convert(c) for c in (course(), course(number="1"), course(number="2", section=half))]
+        fetch_roster.drop_usual_dates(courses)
+        meets = [c["groups"][0]["secs"][0]["meets"][0] for c in courses]
+        self.assertNotIn("w", meets[0])
+        self.assertEqual(meets[2]["w"], ["2027-01-25", "2027-03-16"])
 
 
 class Download(unittest.TestCase):
@@ -112,6 +119,22 @@ class Start(unittest.TestCase):
         for hours, expected in ((11, True), (13, False)):
             path.write_text(json.dumps({"meta": {"fetched": (now - timedelta(hours=hours)).isoformat()}}))
             self.assertEqual(start.is_fresh(path, now), expected)
+
+
+
+class Counts(unittest.TestCase):
+    def test_every_step_is_spelled_the_same_everywhere(self):
+        root = Path(__file__).resolve().parent.parent
+        worker = (root / "worker.js").read_text(encoding="utf-8")
+        page = (root / "public" / "index.html").read_text(encoding="utf-8")
+        for step in counts.STEPS:
+            self.assertIn(f'"{step}"', worker)
+            self.assertIn(f"'{step}'", page)
+
+    def test_report(self):
+        text = counts.report([{"step": "results: some fit", "visits": "6"}, {"step": "results: none fit", "visits": 2},
+                              {"step": "added class", "visits": 2}])
+        self.assertIn("25% of visits with results added a class", text)
 
 
 if __name__ == "__main__":

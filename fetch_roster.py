@@ -54,6 +54,12 @@ def minutes(text):
     return (hour + (12 if half == "PM" else 0)) * 60 + minute
 
 
+def iso(text):
+    """'01/25/2027' -> '2027-01-25', which sorts in date order"""
+    month, day, year = text.split("/")
+    return f"{year}-{month}-{day}"
+
+
 def plain(text):
     return html.unescape(re.sub(r"<[^>]+>", " ", text or "")).strip()
 
@@ -70,7 +76,10 @@ def convert_section(section):
         start, end = minutes(meeting.get("timeStart")), minutes(meeting.get("timeEnd"))
         days = (meeting.get("pattern") or "").replace("Su", "U")
         if days and start is not None and end is not None:
-            meets.append({"d": days, "s": start, "e": end})
+            meet = {"d": days, "s": start, "e": end}
+            if meeting.get("startDt") and meeting.get("endDt"):
+                meet["w"] = [iso(meeting["startDt"]), iso(meeting["endDt"])]
+            meets.append(meet)
     extra = {}  # saved only when there is something to say, to keep the file small
     if section.get("addConsent") in ("I", "D"):
         extra["con"] = section["addConsent"]  # I instructor, D department
@@ -97,10 +106,7 @@ def convert(course):
         if sections:
             # The same class listed under other codes, such as INFO 2770 and CS 2770.
             same = [f"{c['subject']} {c['catalogNbr']}" for c in group.get("simpleCombinations") or []]
-            saved = {"opt": group.get("componentsOptional") or [], "same": same, "secs": sections}
-            if re.match(r"\d", group.get("sessionCode") or "") and group["sessionCode"] != "1":
-                saved["dates"] = [group.get("sessionBeginDt"), group.get("sessionEndDt")]  # part of a semester
-            groups.append(saved)
+            groups.append({"opt": group.get("componentsOptional") or [], "same": same, "secs": sections})
             low.append(group.get("unitsMinimum") or 0)
             high.append(group.get("unitsMaximum") or 0)
     if not groups:
@@ -127,6 +133,16 @@ def convert(course):
         "lim": plain(course.get("catalogEnrollmentPriority")),
         "groups": groups,
     }
+
+
+def drop_usual_dates(courses):
+    """Most classes meet all semester, so keep dates only on meetings that don't."""
+    meets = [m for c in courses for g in c["groups"] for s in g["secs"] for m in s["meets"]]
+    dates = Counter(tuple(m["w"]) for m in meets if "w" in m)
+    usual = list(dates.most_common(1)[0][0]) if dates else None
+    for meet in meets:
+        if meet.get("w") == usual:
+            meet.pop("w", None)
 
 
 def main():
@@ -181,6 +197,7 @@ def main():
             sys.exit("Nothing saved. No open seats were found, so the seat data looks wrong.")
         if not args.subjects and len(courses) < 2000:
             sys.exit(f"Nothing saved. Only {len(courses)} classes came back, which looks incomplete.")
+    drop_usual_dates(courses.values())
     fetched = datetime.now(timezone.utc).isoformat()
     with open(args.out, "w", encoding="utf-8") as file:
         json.dump({"meta": {"roster": args.roster, "fetched": fetched}, "courses": list(courses.values())},
