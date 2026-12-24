@@ -12,7 +12,7 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 - No accounts. A student's schedule stays in their browser (localStorage) and is never sent anywhere.
 - Count only how many visits reach each step, by the step's name. Never send a class, requirement, schedule or ID. Step names live in `worker.js`, `counts.py` and the page, and a test checks they match.
 - Suggestion order: undergraduate first, then fewest barriers (permission, limits, prerequisites), same credits, closest level, most shared requirements, same subject, then alphabetical.
-- Three questions, one per screen: full class, requirement, classes being kept. Then one suggestion at a time.
+- Three questions, one per screen: full class, requirement, current schedule ("What's already on your schedule?"). Then one suggestion at a time.
 - Requirements belong to one college, so the student picks a college first and then one requirement.
 - The weekly schedule is the main visual. On desktop it sits beside every question; the full class is crossed out in it.
 - Dark blue design. White is reserved for the next step and the suggested class. Phone comes first.
@@ -57,6 +57,8 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 - Meetings have their own dates. The script saves them (`w`) only when they differ from the most common ones, and the page uses them to check overlaps.
 - Cloudflare's free plan allows 20 minutes per build and 3,000 build minutes a month. Two 10-minute downloads a day use about 600.
 - On 2026-12-23 the schedule, deploy hook, download and new data on the page worked together locally with `wrangler dev`. The hook was a stand-in for Cloudflare's.
+- Credits can depend on the section group: 48 classes in SP27, such as BIOEE 1610 (3 or 4). The script saves them on the group (`cr`) and the page shows and filters by the suggested group's credits.
+- On 2026-12-24, 560 simulated students clicked through the page in a browser. After the credits fix, every requirement list, suggestion, credit, time and class number shown matched the raw API.
 - The page hides classes taught away from Ithaca and ranks graduate and professional classes last.
 
 ## Not checked yet

@@ -56,6 +56,14 @@ class Convert(unittest.TestCase):
         self.assertEqual(section["note"], ["Enrollment limited to: Cornell Tech students."])
         self.assertEqual((section["con"], section["loc"]), ("I", "NYCTECH"))
 
+    def test_credits_are_kept_per_section_group(self):
+        varied = course()
+        varied["enrollGroups"].append({**varied["enrollGroups"][0], "unitsMinimum": 4.0, "unitsMaximum": 4.0})
+        saved = fetch_roster.convert(varied)
+        self.assertEqual(saved["cr"], [3.0, 4.0])
+        self.assertEqual([g["cr"] for g in saved["groups"]], [[3.0, 3.0], [4.0, 4.0]])
+        self.assertNotIn("cr", fetch_roster.convert(course())["groups"][0])
+
     def test_only_part_semester_meetings_keep_dates(self):
         half = {"meetings": [{"pattern": "MW", "timeStart": "10:10AM", "timeEnd": "11:25AM",
                               "startDt": "01/25/2027", "endDt": "03/16/2027"}]}
