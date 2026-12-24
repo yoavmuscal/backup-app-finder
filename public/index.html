@@ -34,15 +34,15 @@ label{display:block;font-size:14px;color:var(--mid)}label select,label input{dis
 .step>p{margin-top:10px}.big{margin-top:24px}.big input{min-height:56px;font-size:18px;border-width:2px}
 .hits{margin-top:10px}.hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 14px}.hits button:hover{background:var(--lift)}
 .hits b,.pickreq b{display:block;font-weight:600;line-height:1.35}
-.hint{padding:12px 0 2px}
+.hint{padding:12px 0 2px}.eg .b,.eg .h,.eg .hrs{opacity:.9}.eg .try{background:#c9d3ea}.grid.mini.eg{margin-top:8px}.grid.mini.eg .day,.grid.mini.eg .hrs{height:calc(var(--n)*25px)}@media(min-width:900px){#egm{display:none}}
 .end{margin-top:auto;position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 20px);padding:32px 0 24px}
 .end .go{width:100%}@media(min-width:700px){.end .go{width:auto;min-width:240px}}
 .pickreq{display:grid;gap:10px;margin-top:20px}.pickreq button{text-align:left;min-height:56px;border-width:2px;padding:10px 16px;line-height:1.3}.pickreq button[aria-pressed=true]{border-color:#fff;background:var(--lift)}.pickreq b{font-weight:500}
 summary{cursor:pointer;padding:14px 0;min-height:48px}
 .fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end;padding-bottom:8px}
-.row{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.row select{margin-top:8px}.row>button,.sum button{flex:none}
-.ask{flex:1;display:flex}#sweek{display:none}.grid.mini{margin-top:20px}.mini .day,.mini .hrs{height:calc(var(--n)*33px)}.mini .b{font-size:12px;line-height:1.05;padding:1px 4px}
-@media(min-width:900px){.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:72px;align-items:stretch}.step{max-width:none}#sweek{display:block;margin-top:clamp(28px,7vh,72px)}#g3{position:sticky;top:24px}.grid.mini{display:none}}
+.row{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.row select{margin-top:8px}.row>button,.sum button{flex:none}.unsure{background:var(--lift);border:0;border-radius:4px;padding:14px 16px;margin-top:12px;position:relative;display:block}.unsure h2{padding-right:72px}.unsure>button{position:absolute;top:2px;right:16px}.unsure select{display:block;width:100%}.unsure div button{margin-top:10px}
+.ask{flex:1;display:flex}#sweek{display:none}.grid.mini{margin-top:20px}.grid.mini .day,.grid.mini .hrs{height:calc(var(--n)*33px)}.grid.tight .day,.grid.tight .hrs{height:calc(var(--n)*28px)}.grid.tight .b{font-size:11px;line-height:1.05;padding:1px 3px}.mini .b{font-size:12px;line-height:1.05;padding:1px 4px}
+@media(min-width:900px){.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:64px;align-items:stretch}.end{margin-top:0}.step{max-width:none}#sweek{display:block;margin-top:clamp(28px,7vh,72px)}#g3{position:sticky;top:24px}.grid.mini{display:none}}
 </style>
 <p id="load" class="wrap mid" role="status" style="padding-block:32px">Loading classes…</p>
 <main id="start" class="wrap" hidden>
@@ -51,6 +51,7 @@ summary{cursor:pointer;padding:14px 0;min-height:48px}
 <div class="ask"><section class="step" id="p1"><h1 tabindex="-1">Which class is full?</h1><p class="mid">For Cornell add/drop. Find an open class that fits your week and counts for the same requirement.</p>
 <label class="big">Class code or title<input id="t" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="hits" id="to"></div>
 <div style="margin-top:12px"><button class="txt" id="nofull">I just need a requirement</button></div>
+<div id="egm" style="margin-top:20px"><p class="sm mid">Example: a full class, and an open one that fits.</p><div class="grid mini eg" id="g1m" aria-hidden="true"></div></div>
 <div style="margin-top:auto;padding:32px 0 24px" class="sm mid"><p>No login. Your schedule stays in this browser.</p><p id="demo">You're trying it with made-up sample classes. <button class="txt sm" id="ex" style="min-height:0;padding:4px 0">See a finished example</button></p><button class="txt sm" id="pickf">Load real classes (roster.json)</button><input type="file" id="file" accept=".json,application/json" aria-label="Load roster file" tabindex="-1" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"><p id="srcText" role="status"></p></div></section>
 <section class="step" id="p2"><h1 tabindex="-1">What does the replacement need to count for?</h1><p id="stillopen" hidden></p>
 <label class="big" id="colw">Your college<select id="col"></select></label><p class="mid" id="nohint" role="status"></p>
@@ -61,33 +62,34 @@ summary{cursor:pointer;padding:14px 0;min-height:48px}
 <label>Starts no earlier than<select id="fe"><option value="0">Any time</option><option value="540">9 AM</option><option value="600">10 AM</option><option value="660">11 AM</option></select></label></div></details>
 <div class="end"><button class="go" id="n2">Continue</button></div></section>
 <section class="step" id="p3"><h1 tabindex="-1">What's already on your schedule?</h1><p class="mid">Add the classes you're enrolled in and don't plan to drop. We'll only suggest classes that fit around them.</p>
-<label class="big">Add a class<input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code or title"></label><div class="hits" id="qo"></div><div class="grid mini" id="g3m"></div>
+<label class="big">Add a class<input id="q" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code or title"></label><div class="hits" id="qo"></div><div id="guess"></div><div class="grid mini" id="g3m"></div>
 <div id="kept" style="margin-top:8px"></div>
 <details><summary>Add work, practice or other busy times</summary><form class="fs" id="bf">
 <label>Day<select id="bd"><option value="M">Monday</option><option value="T">Tuesday</option><option value="W">Wednesday</option><option value="R">Thursday</option><option value="F">Friday</option><option value="S">Saturday</option><option value="U">Sunday</option></select></label>
 <label>From<input type="time" id="bs" value="16:00"></label><label>To<input type="time" id="be" value="18:00"></label><button>Add busy time</button></form><p class="sm" id="bm" role="status"></p></details>
-<div class="end"><button class="go" id="n3">Show open classes</button></div></section><aside id="sweek" aria-label="Your week"><div class="grid" id="g3"></div></aside></div>
+<div class="end"><button class="go" id="n3">Show open classes</button></div></section><aside id="sweek" aria-label="Your week"><div class="grid" id="g3"></div><p class="sm mid" id="egd" style="margin:12px 0 0 36px">Example: a full class, and an open one that fits.</p></aside></div>
 </main>
 <style>
-.sum{background:var(--deep);padding-block:10px}.sum .wrap{display:grid;gap:2px 32px}@media(min-width:900px){.sum .wrap{grid-template-columns:1fr 1fr 1.6fr}}
+.sum{background:var(--deep);padding-block:10px}.sum .wrap{display:grid;gap:2px 32px}@media(min-width:900px){.sum .wrap{display:flex;gap:12px 48px}}
 .sum .wrap>div{display:flex;justify-content:space-between;align-items:center;gap:12px}@media(min-width:900px){.sum .wrap>div{justify-content:start}}
+#edit{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:0;min-height:44px;text-align:left}#edit u{text-underline-offset:4px;flex:none}@media(min-width:900px){#edit{display:none}}@media(max-width:899px){.sum{padding-block:4px}.sum:not(.open) .wrap>div,.sum.open #edit u{display:none}}
 .sum span{display:block;font-size:14px;color:var(--mid);line-height:1.25}.sum b{font-weight:500;line-height:1.3;display:block}
-.cols{display:grid;gap:36px;padding-block:24px 32px}@media(min-width:900px){.cols{padding-top:36px}}
-#pick h1{font-size:clamp(30px,3.6vw,40px);font-weight:600;margin-top:4px}#pick h1.code{font-size:clamp(44px,5.4vw,64px);letter-spacing:-.02em;line-height:1}#pick .ttl{font-size:19px;font-weight:500;line-height:1.3;margin-top:8px}#pick .live{display:inline-block;padding:10px 0}#pick p{margin-top:6px}#pick .acts{margin-top:18px}#pick #all{min-height:44px;margin-left:6px}.nbr{display:flex;flex-wrap:wrap;gap:4px 28px}.nbr b{display:block;font-size:30px;font-weight:600;line-height:1.1;user-select:all}
+.cols{display:grid;gap:36px;padding-block:14px 32px}@media(min-width:900px){.cols{padding-top:36px}}
+#pick h1{font-size:clamp(30px,3.6vw,40px);font-weight:600;margin-top:4px}#pick h1.code{font-size:clamp(44px,5.4vw,64px);letter-spacing:-.02em;line-height:1}@media(min-width:900px){#pick h1.code{margin-top:10px}}#pick .ttl{font-size:19px;font-weight:500;line-height:1.3;margin-top:8px}#pick .live{display:inline-block;padding:10px 0}.facts{list-style:none;margin:12px 0 0;padding:0;font-size:15px;line-height:1.35;display:grid;gap:6px}#pick .facts .live{padding:12px 0;margin:-12px 0 -12px 10px}#pick p .txt{min-height:44px}#pick p{margin-top:6px}#pick .acts{margin-top:18px}#pick #all{min-height:44px;margin-left:6px}.nbr{display:flex;flex-wrap:wrap;gap:4px 28px}.nbr b{display:block;font-size:30px;font-weight:600;line-height:1.1;user-select:all}
 .grid{display:grid;grid-template-columns:30px repeat(var(--c,5),minmax(0,1fr));margin-top:20px}.grid .h{font-size:14px;color:var(--mid);padding:0 0 6px 6px}
 .day,.hrs{position:relative;height:max(clamp(270px,38vh,380px),calc(var(--n)*36px))}@media(min-width:900px){.day,.hrs{height:max(clamp(380px,56vh,520px),calc(var(--n)*36px))}}
-.day{border-left:1px solid var(--grid);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% calc(100%/var(--n))}
+.day{border-left:1px solid var(--grid);background-image:var(--lines)}
 .hrs span{position:absolute;right:8px;font-size:13px;color:var(--mid);line-height:1}
 .b{position:absolute;border-radius:3px;background:var(--keep);color:#fff;font-size:13px;line-height:1.1;padding:2px 5px;overflow:hidden}
-.wide .b{font-size:11px;padding:2px 3px}.b.busy{background:var(--deep);border:1px dashed var(--line);color:var(--mid)}.b.gone{background:none;border:1px dashed var(--mid);color:var(--mid);text-decoration:line-through}.b.try{background:#fff;color:#0a1f4d;font-weight:600;z-index:2}
+.wide .b{font-size:11px;padding:2px 3px}.b.guess{background:var(--lift);border:1px dashed var(--mid)}.b.busy{background:var(--deep);border:1px dashed var(--line);color:var(--mid)}.b.gone{background:none;border:1px dashed var(--mid);color:var(--mid);text-decoration:line-through}.b.try{background:#fff;color:#0a1f4d;font-weight:600;z-index:2}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:899px){.dock{position:sticky;bottom:0;z-index:4;background:linear-gradient(transparent,var(--bg) 16px);padding:24px 0 16px;flex-wrap:nowrap}.dock>*{flex:1 1 0;min-height:56px;padding-inline:8px}.dock .go{flex-grow:1.5}}
-@media(min-width:900px){#week{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:auto 1fr;column-gap:56px}#week .grid{grid-column:2;grid-row:1/3;margin-top:0}#week .dock{align-self:start;margin-top:24px}#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}}
-#list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 14px}#list h3 span{font-weight:400}#list button:hover,#list button[aria-pressed=true]{background:var(--lift)}
+@media(min-width:900px){#week{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto 1fr;column-gap:64px}#pick #all{display:none}#week .grid{grid-column:2;grid-row:1/3;margin-top:0}#week .dock{align-self:start;margin-top:24px}#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}}
+#list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 14px}#list h3 span{font-weight:400}#list button[aria-pressed=true]{background:var(--lift)}@media(hover:hover){#list button:hover h3{text-decoration:underline;text-underline-offset:4px}}
 a{color:inherit;text-underline-offset:4px}.foot{padding-block:8px 32px}.foot p{max-width:75ch}
 </style>
 <div id="result" hidden>
-<div class="sum" role="region" aria-label="Your answers"><div class="wrap"><div><p><span>Full</span><b id="vfull"></b></p><button class="txt sm" data-go="1" aria-label="Change full class">Change</button></div><div><p><span>Needs to count for</span><b id="vneed"></b></p><button class="txt sm" data-go="2" aria-label="Change requirement">Change</button></div><div><p><span>Your schedule</span><b id="vkeep"></b></p><button class="txt sm" data-go="3" aria-label="Change your schedule">Change</button></div></div></div>
+<div class="sum" role="region" aria-label="Your answers"><div class="wrap"><button id="edit" aria-expanded="false"><b id="vsum"></b><u class="sm">Change</u></button><div><p><span>Full</span><b id="vfull"></b></p><button class="txt sm" data-go="1" aria-label="Change full class">Change</button></div><div><p><span>Needs to count for</span><b id="vneed"></b></p><button class="txt sm" data-go="2" aria-label="Change requirement">Change</button></div><div><p><span>Your schedule</span><b id="vkeep"></b></p><button class="txt sm" data-go="3" aria-label="Change your schedule">Change</button></div></div></div>
 <main class="wrap cols" id="cols"><section id="week"><div id="pick" aria-live="polite"></div><div class="grid" id="grid"></div><div class="acts dock" id="dock"></div></section>
 <section id="others"><h2 class="mid" id="count" tabindex="-1" style="font-size:16px;font-weight:400;padding-bottom:12px"></h2><div id="list"></div><button id="more" class="txt" hidden>Show more</button></section></main>
 <footer class="wrap foot sm mid"><p id="foot"></p></footer></div>
@@ -146,13 +148,22 @@ function combo(c,taken,ok,okGroup=()=>true){
   const go=(i,acc,t)=>{if(i===T.length)return acc;for(const s of T[i]){if(!ok(s)||clash(s.meets,t))continue;const r=go(i+1,[...acc,s],[...t,...s.meets]);if(r)return r}return null};
   const r=go(0,[],taken);if(r)return{g,secs:r}}
  return null}
+// Cornell often lists each lecture as its own group, so a class's first choice covers every group.
+const parts=k=>{const c=by[k.id];return types(c.groups[k.g]).map((t,j)=>j?t.map(s=>({s,g:k.g})):c.groups.flatMap((x,g)=>(types(x)[0]||[]).map(s=>({s,g}))).filter((o,i,a)=>a.findIndex(q=>q.s.nbr===o.s.nbr)===i||o.g===k.g&&k.nbrs[0]===o.s.nbr))};
+const unsure=(k,from=0)=>parts(k).flatMap((o,j)=>j>=from&&o.length>1?[j]:[]);
+function pickSec(k,j,g,nbr){
+ k.ask=(k.ask||[]).filter(x=>x!==j);
+ if(j||g===k.g){k.nbrs[j]=nbr;return}
+ k.g=g;k.nbrs=types(by[k.id].groups[g]).map((t,i)=>i?t[0].nbr:nbr);k.ask=unsure(k,1)}
 function keep(id){const c=by[id];if(!c||state.kept.some(k=>k.id===id))return;
  let r=combo(c,busy(),()=>true);if(!r){const g=c.groups.findIndex(g=>types(g).length);if(g<0)return;r={g,secs:types(c.groups[g]).map(t=>t[0])}}
- state.kept.push({id,g:r.g,nbrs:r.secs.map(s=>s.nbr)});if(state.full===id)state.full=null}
+ const k={id,g:r.g,nbrs:r.secs.map(s=>s.nbr)};k.ask=unsure(k);state.kept.push(k);if(state.full===id)state.full=null}
 // Every way to move one kept class to another open section without creating a new overlap.
 const switches=early=>state.kept.flatMap(k=>{const now=secs(k),B=busy(k);return now.flatMap((from,i)=>{
  const taken=[...B,...now.filter(s=>s!==from).flatMap(s=>s.meets)];
- return by[k.id].groups[k.g].secs.filter(s=>s.ty===from.ty&&s!==from&&s.open==='O'&&s.meets.length&&s.meets.every(m=>m.s>=early)&&!clash(s.meets,taken)).map(to=>({k,i,from,to,taken:[...taken,...to.meets]}))})});
+ // A class with one part can also move to a section in another group.
+ const all=now.length>1?by[k.id].groups[k.g].secs.map(s=>({s,g:k.g})):by[k.id].groups.flatMap((x,g)=>types(x).length===1?types(x)[0].map(s=>({s,g})):[]);
+ return all.filter(({s})=>s.ty===from.ty&&s.nbr!==from.nbr&&s.open==='O'&&!s.loc&&s.meets.length&&s.meets.every(m=>m.s>=early)&&!clash(s.meets,taken)).map(({s:to,g})=>({k,i,g,from,to,taken:[...taken,...to.meets]}))})});
 const grad=c=>!!c.career&&c.career!=='UG';
 const level=c=>+c.id.split(' ')[1]?.[0]||0;
 // How likely is it that a student can't take this? 2: needs permission, an application or a certain group.
@@ -207,26 +218,36 @@ const ready=()=>!!(state.fr||state.any);
 const counts=c=>c?c.req.filter(r=>suf(r.v)===state.col):[];
 const auto=()=>{const m=counts(by[state.full]);return m.length===1?m[0].v:''};
 const setHash=()=>{try{if(location.hash.slice(1)!==NAMES[state.step])location.hash=NAMES[state.step]}catch{}};
-function goTo(n,focus=true){state.step=n;setHash();draw();scrollTo(0,0);if(focus)(n?$('p'+n).querySelector('h1'):$('pick').querySelector('h1'))?.focus({preventScroll:true})}
+const fold=o=>{$('edit').closest('.sum').classList.toggle('open',o);$('edit').setAttribute('aria-expanded',o)};
+function goTo(n,focus=true){fold(false);state.step=n;setHash();draw();scrollTo(0,0);if(focus)(n?$('p'+n).querySelector('h1'):$('pick').querySelector('h1'))?.focus({preventScroll:true})}
 const nextStep=n=>{if(editing){editing=false;goTo(0)}else goTo(n)};
 const about=(c,g)=>cred(c,g)+(counts(c).length?', counts for '+counts(c).map(r=>r.d).join(', '):'');
+const phone=matchMedia('(max-width:899px)');phone.addEventListener('change',()=>D&&draw());
 function week(el,ev){
  const seen=new Set();ev=ev.filter(e=>{const k=[e.t,e.d,e.s,e.e,e.k].join();return!seen.has(k)&&seen.add(k)});
  const days=[...DAYS,...['S','U'].filter(d=>ev.some(e=>e.d.includes(d)))];el.style.setProperty('--c',days.length);el.classList.toggle('wide',days.length>5);
  // Classes at the same time in different halves of the semester sit side by side.
  const lane=(e,E)=>{const p=e.k==='gone'?[e]:E.filter(o=>o.k!=='gone'&&o.s<e.e&&e.s<o.e).sort((a,b)=>(a.w?.[0]||'').localeCompare(b.w?.[0]||'')),i=p.indexOf(e),w=100/p.length;return`left:calc(${i*w}% + 2px);right:calc(${(p.length-1-i)*w}% + 2px)`};
- const lo=Math.min(540,...ev.map(e=>Math.floor(e.s/60)*60)),hi=Math.max(1020,...ev.map(e=>Math.ceil(e.e/60)*60)),N=(hi-lo)/60;el.style.setProperty('--n',N);
- el.innerHTML='<div></div>'+days.map(d=>`<div class="h">${DN[d]}</div>`).join('')+`<div class="hrs">${Array.from({length:N},(_,i)=>`<span style="top:calc(${i/N*100}% - ${i?6:0}px)">${(lo/60+i)%12||12}</span>`).join('')}</div>`+
- days.map(d=>[d,ev.filter(e=>e.d.includes(d))]).map(([d,E])=>`<div class="day">${E.map(e=>`<div class="b ${e.k}" style="${lane(e,E)};top:${(e.s-lo)/(hi-lo)*100}%;height:${(e.e-e.s)/(hi-lo)*100}%" title="${esc(e.t)} ${tm(e.s)}–${tm(e.e)}${e.w?`, ${day(e.w[0])} to ${day(e.w[1])}`:''}">${esc(e.t)}</div>`).join('')}</div>`).join('')}
+ const lo=Math.min(540,...ev.map(e=>Math.floor(e.s/60)*60)),hi=Math.max(1020,...ev.map(e=>Math.ceil(e.e/60)*60)),N=(hi-lo)/60;
+ // On a phone, a long day (or any day on a short screen) gets small gaps for hours when nothing meets, so an evening class stays in view.
+ const tight=el.id!=='g3'&&phone.matches&&(N>9||innerHeight<700),used=i=>i<0||i>=N||ev.some(e=>e.s<lo+i*60+60&&e.e>lo+i*60);
+ const run=i=>{let a=i,b=i;while(!used(a-1))a--;while(!used(b+1))b++;return b-a+1};
+ const H=Array.from({length:N},(_,i)=>!tight||used(i)?1:.5/run(i)),sum=H.reduce((a,b)=>a+b,0);
+ const y=m=>{const i=Math.min(N-1,Math.floor((m-lo)/60));return(H.slice(0,i).reduce((a,b)=>a+b,0)+H[i]*((m-lo)/60-i))/sum*100};
+ el.classList.toggle('tight',tight);el.style.setProperty('--n',sum);
+ el.style.setProperty('--lines',`linear-gradient(${H.map((h,i)=>{const a=y(lo+i*60),b=y(lo+i*60+60);return`${h<1&&H[i-1]<1?'transparent':'var(--grid)'} ${a}% calc(${a}% + 1px),transparent calc(${a}% + 1px) ${b}%`}).join()})`);
+ el.innerHTML='<div></div>'+days.map(d=>`<div class="h">${DN[d]}</div>`).join('')+`<div class="hrs">${Array.from({length:N},(_,i)=>H[i]<1?'':`<span style="top:calc(${y(lo+i*60)}% - ${i?6:0}px)">${(lo/60+i)%12||12}</span>`).join('')}</div>`+
+ days.map(d=>[d,ev.filter(e=>e.d.includes(d))]).map(([d,E])=>`<div class="day">${E.map(e=>`<div class="b ${e.k}" style="${lane(e,E)};top:${y(e.s)}%;height:${y(e.e)-y(e.s)}%" title="${esc(e.t)} ${tm(e.s)}–${tm(e.e)}${e.w?`, ${day(e.w[0])} to ${day(e.w[1])}`:''}">${esc(e.t)}</div>`).join('')}</div>`).join('')}
 // The full class, crossed out in the week. Only parts with a single section, because we don't know which one was wanted.
 const gone=()=>{const f=by[state.full];return f&&f.groups.length===1?types(f.groups[0]).filter(t=>t.length===1).flatMap(t=>t[0].meets.map(m=>({...m,t:f.id,k:'gone'}))):[]};
-const mine=sw=>state.kept.flatMap(k=>secs(k).map(s=>sw&&k===sw.k&&s===sw.from?sw.to:s).flatMap(s=>s.meets.map(m=>({...m,t:k.id,k:k.id===state.done?'try':''})))).concat(state.busy.map(m=>({...m,t:'Busy',k:'busy'})));
+const mine=sw=>state.kept.flatMap(k=>secs(k).flatMap((s,i)=>(sw&&k===sw.k&&s===sw.from?sw.to:s).meets.map(m=>k.ask?.includes(i)?{...m,t:k.id+'?',k:'guess'}:{...m,t:k.id,k:k.id===state.done?'try':''}))).concat(state.busy.map(m=>({...m,t:'Busy',k:'busy'})));
 
+const EXAMPLE=[{d:'MWF',s:610,e:660,t:'Yours',k:''},{d:'TR',s:700,e:775,t:'Yours',k:''},{d:'TR',s:805,e:880,t:'Full',k:'gone'},{d:'MW',s:805,e:880,t:'Open',k:'try'}];
 function draw(){
  save();const n=state.step,was=document.activeElement?.id;
  $('start').hidden=!n;$('result').hidden=!!n;
  if(n){for(const i of[1,2,3])$('p'+i).hidden=i!==n;$('back').hidden=n===1&&!editing;$('name').hidden=!$('back').hidden;$('back').textContent=editing?'Cancel':'Back';$('nof').textContent=editing?'':n+' of 3';$('prog').hidden=editing;[...$('prog').children].forEach((x,i)=>x.classList.toggle('on',i<n));$('n2').textContent=editing?'Update results':'Continue';$('n3').textContent=editing?'Update results':'Show open classes'}
- if(n){const ev=gone().concat(mine());week($('g3'),ev);week($('g3m'),ev);$('g3m').hidden=!mine().length}
+ if(n){const eg=n===1&&!state.full&&!mine().length,ev=eg?EXAMPLE:gone().concat(mine());$('egd').hidden=!eg;$('g3').classList.toggle('eg',eg);week($('g3'),ev);if(eg)week($('g1m'),ev);$('egm').hidden=!eg||!!$('t').value;week($('g3m'),ev);$('g3m').hidden=!mine().length}
  [draw0,draw1,draw2,draw3][n]();
  if(was&&document.activeElement===document.body)$(was)?.focus({preventScroll:true})}
 function draw1(){hits($('t'),$('to'));$('demo').hidden=!D.meta.sample}
@@ -243,11 +264,15 @@ function draw2(){
  $('n2').disabled=!ready();$('n2').style.opacity=$('n2').disabled?.5:1}
 function draw3(){
  hits($('q'),$('qo'));
- $('kept').innerHTML=(state.kept.some(k=>types(by[k.id].groups[k.g]).some(t=>t.length>1))?'<p class="sm" style="padding-top:8px">We guessed some sections. Choose the ones you\'re in.</p>':'')+state.kept.map((k,i)=>{const c=by[k.id],cl=clash(secs(k).flatMap(s=>s.meets),busy(k));
-  return`<div class="row"><div><h2 class="h3">${esc(c.id)} ${esc(c.title)}</h2>${types(c.groups[k.g]).map((t,j)=>t.length>1?`<select id="s${i}-${j}" data-k="${i}" data-j="${j}" aria-label="${esc(c.id)} ${esc(ty(t[0]))} section">${t.map(s=>`<option value="${esc(s.nbr)}"${k.nbrs.includes(s.nbr)?' selected':''}>${esc(ty(s))} ${esc(s.sec)}: ${esc(when(s).replace(/–\d+(:\d+)? [AP]M/g,''))}</option>`).join('')}</select>`:`<p class="sm mid">${esc(when(t[0]))}</p>`).join('')}${cl?'<p class="sm">Overlaps something else in your week.</p>':''}</div><button class="txt sm" data-rm="${i}" aria-label="Remove ${esc(c.id)}">Remove</button></div>`}).join('')+
-  state.busy.map((b,i)=>`<div class="row"><div>Busy ${DN[b.d]} ${tm(b.s)}–${tm(b.e)}</div><button class="txt sm" data-rb="${i}" aria-label="Remove busy time">Remove</button></div>`).join('')}
+ // Classes with a guessed section come first, above the schedule on a phone.
+ const row=(k,i)=>{const c=by[k.id],ask=k.ask||[],cl=clash(secs(k).flatMap(s=>s.meets),busy(k));
+  return`<div class="row${ask.length?' unsure':''}"><div><h2 class="h3">${esc(c.id)} ${esc(c.title)}</h2>${ask.length?'<p class="sm">We guessed your section. Is it right?</p>':''}${parts(k).map((t,j)=>t.length>1?`<select id="s${i}-${j}" data-k="${i}" data-j="${j}" aria-label="${esc(c.id)} ${esc(ty(t[0].s))} section">${t.map(({s,g})=>`<option value="${g}|${esc(s.nbr)}"${k.g===g&&k.nbrs[j]===s.nbr?' selected':''}>${esc(ty(s))} ${esc(s.sec)}: ${esc(when(s).replace(/–\d+(:\d+)? [AP]M/g,''))}</option>`).join('')}</select>`:`<p class="sm mid">${esc(when(t[0].s))}</p>`).join('')}${cl?'<p class="sm">Overlaps something else in your week.</p>':''}${ask.length?`<button data-yes="${i}" id="yes${i}" aria-label="Yes, that's mine: ${esc(c.id)}">Yes, that's mine</button>`:''}</div><button class="txt sm" data-rm="${i}" aria-label="Remove ${esc(c.id)}">Remove</button></div>`};
+ const rows=q=>state.kept.map((k,i)=>!!k.ask?.length===q?row(k,i):'').join('');
+ $('guess').innerHTML=rows(true);
+ $('kept').innerHTML=rows(false)+state.busy.map((b,i)=>`<div class="row"><div>Busy ${DN[b.d]} ${tm(b.s)}–${tm(b.e)}</div><button class="txt sm" data-rb="${i}" aria-label="Remove busy time">Remove</button></div>`).join('')}
 function draw0(){
  const f=by[state.full],R=new Map(reqs());
+ $('vsum').textContent=f?`Replacing ${f.id}`:'Your answers';
  $('vfull').textContent=f?f.id:'No class chosen';
  const rq=R.get(state.fr)&&R.get(state.fr)+(COL[state.col]?` (${COL[state.col]})`:'');
  $('vneed').textContent=[rq||'Anything open',state.fc&&state.fc+(state.fc==='1'?' credit':' credits'),state.fl&&state.fl+'000 level'+(state.fl==='5'?' or above':''),+state.fe&&'not before '+tm(+state.fe)].filter(Boolean).join(', ');
@@ -260,8 +285,8 @@ function draw0(){
  week($('grid'),mine(hit?.sw).concat(hit?hit.r.secs.flatMap(s=>s.meets.map(m=>({...m,t:hit.c.id,k:'try'}))):[]));
  count(!hit?'results: none fit':hit.sw?'results: fit with a switch':'results: some fit');
  if(!hit){$('pick').innerHTML=`<h1 tabindex="-1">No open class fits yet</h1><p>${!n.match?'Nothing matches that requirement with your other limits.':!n.open?`${n.match} match, but none has open seats in every part it needs.`:`${n.open} have seats, but they overlap your week or have no listed time.${state.kept.length?' Switching one section of a class on your schedule doesn\'t help either.':''}`}</p>`;$('dock').innerHTML=n.open?'<button class="go" data-go="3">Change my schedule</button>':'<button class="go" data-go="2">Change requirement</button>';return}
- const{c,r,sw}=hit,lim=limits(c,r.secs);
- $('pick').innerHTML=`<p class="mid" style="margin:0">${at+1} of ${out.length} open ${out.length===1?'class':'classes'} that fit${out.length===1?'s':''}${out.length>1?' <button class="txt" id="all">See all</button>':''}</p><h1 class="code" tabindex="-1">${esc(c.id)}</h1><p class="ttl">${esc(c.title)}</p><p>${r.secs.map(s=>esc((r.secs.length>1?ty(s)+' ':'')+when(s))).join('<br>')}</p><p class="mid sm">${esc(about(c,r.g))}</p>${sw?`<p>Fits if you switch ${esc(sw.k.id)} from ${esc(ty(sw.from))} ${esc(sw.from.sec)} to ${esc(ty(sw.to))} ${esc(sw.to.sec)} (${esc(when(sw.to))}).</p>`:''}${lim.map(t=>`<p class="sm">${esc(t)}</p>`).join('')}${D.meta.sample?'':`<p class="sm"><a class="live" target="_blank" rel="noopener" href="${live(c.id)}">Check live listing</a></p>`}${c.pre?`<details class="sm"><summary>Prerequisites</summary><p>${esc(c.pre)}</p></details>`:''}`;
+ const{c,r,sw}=hit,g=state.kept.filter(k=>k.ask?.length).map(k=>k.id);
+ $('pick').innerHTML=`<p class="mid" style="margin:0">${out.length>1?`${at+1} of ${out.length} that fit, fewest limits first`:'1 open class fits'}${out.length>1?' <button class="txt" id="all">See all</button>':''}</p><h1 class="code" tabindex="-1">${esc(c.id)}</h1><p class="ttl">${esc(c.title)}</p><p>${r.secs.map(s=>esc((r.secs.length>1?ty(s)+' ':'')+when(s))).join('<br>')}</p><ul class="facts">${facts(c,r)}</ul>${sw?`<p>Fits if you switch ${esc(sw.k.id)} from ${esc(ty(sw.from))} ${esc(sw.from.sec)} to ${esc(ty(sw.to))} ${esc(sw.to.sec)} (${esc(when(sw.to))}).</p>`:''}${g.length?`<p>We guessed your ${esc(g.join(' and '))} section${g.length>1?'s':''}. <button class="txt" data-go="3">Check ${g.length>1?'them':'it'}</button></p>`:''}`;
  $('dock').innerHTML=(out.length>1?'<button id="next">Next match</button>':'')+'<button class="go" id="use">Add to my week</button>';
  if(out.length>1){$('others').hidden=false;$('count').textContent=`All ${out.length} matches`;
   if(at>=shown)shown=at+1;
@@ -280,14 +305,20 @@ function hits(inp,box){
  else if(D.meta.sample){m=first?D.courses.filter(c=>!combo(c,[],s=>s.open==='O')):D.courses.filter(c=>c.id!==state.full&&!state.kept.some(k=>k.id===c.id)).slice(0,state.kept.length?0:3);h=m.length?(first?'Sample classes that are full':'Sample classes to try'):''}
  box.innerHTML=(h?`<p class="sm mid hint">${h}</p>`:'')+(m.map(c=>`<button data-id="${esc(c.id)}"><b>${esc(c.id)} ${esc(c.title)}</b><span class="sm mid">${esc(first?(hasSeats(c)?'Has open seats':'Full')+', '+about(c):c.groups[0].secs.filter((s,i,a)=>a.findIndex(x=>x.ty===s.ty)===i).map(when).join('; '))}</span></button>`).join('')||(w?'<p class="mid hint">No class matches that. Try the code, like '+esc(D.meta.sample?'XDAT 3120':(by['INFO 1300']||D.courses[0]).id)+'.</p>':''))}
 function search(inp,box,pick){
- inp.addEventListener('input',()=>hits(inp,box));
+ inp.addEventListener('input',()=>{hits(inp,box);if(inp.id==='t')$('egm').hidden=!!inp.value||!!state.full||!!mine().length});
  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(inp.value.trim())box.querySelector('button')?.click()}});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){inp.value='';pick(b.dataset.id)}})}
 const term=()=>({SP:'Spring',FA:'Fall',SU:'Summer',WI:'Winter'}[D.meta.roster.slice(0,2)]||D.meta.roster.slice(0,2))+' 20'+D.meta.roster.slice(2);
 // "Updated today, 10:54 PM." with a warning once the seats are probably out of date.
-function fresh(){
+const ago=()=>{
  const d=new Date(D.meta.fetched),mid=x=>new Date(x).setHours(0,0,0,0),n=Math.round((mid(Date.now())-mid(d))/864e5),t=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s/g,'\u00a0');
- return n<1?`Updated today, ${t}.`:n===1?`Updated yesterday, ${t}.`:`Updated ${day(d)}, ${n} days ago, so seats have probably changed.`}
+ return n<1?`today, ${t}`:n===1?`yesterday, ${t}`:`${day(d)}, ${n} days ago`};
+const fresh=()=>`Updated ${ago()}${/ago$/.test(ago())?', so seats have probably changed':''}.`;
+// Why this suggestion is safe to try: seats, requirement, credits, then anything that could stop the student.
+function facts(c,r){
+ const f=by[state.full],q=c.req.find(x=>x.v===state.fr),cr=cred(c,r.g),fc=f&&cred(f),lim=[c.pre&&`Prerequisite: ${c.pre}`,...limits(c,r.secs)].filter(Boolean);
+ return[D.meta.sample?'Open seats':`Seats open ${esc(ago())} <a class="live" target="_blank" rel="noopener" href="${live(c.id)}" aria-label="Check live listing for ${esc(c.id)}">Check live</a>`,
+  q&&`Counts for ${esc(q.d)}`,esc(cr+(f?cr===fc?`, same as ${f.id}`:` (${f.id} is ${fc})`:'')),...(lim.length?lim.map(esc):['No limits or prerequisites listed'])].filter(Boolean).map(t=>`<li>${t}</li>`).join('')}
 const start0=()=>({kept:[],busy:[],full:null,fr:'',any:false,fc:'',fl:'',fe:'0',col:'',done:null,step:1});
 function use(data){
  if(!data||!Array.isArray(data.courses)||!data.courses.length||!data.meta)throw Error('This is not a roster file made by fetch_roster.py.');
@@ -306,17 +337,19 @@ $('opts').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
 $('col').addEventListener('change',e=>{state.col=e.target.value;state.fr=auto();if(state.fr)state.any=false;state.done=tryId=null;draw()});
 for(const x of['fc','fl','fe'])$(x).addEventListener('change',e=>{state[x]=e.target.value;state.done=null;draw()});
 $('n2').addEventListener('click',()=>{count(state.any?'chose anything open':'chose requirement');nextStep(3)});$('n3').addEventListener('click',()=>{editing=false;shown=20;goTo(0)});
-$('kept').addEventListener('click',e=>{const a=e.target.closest('[data-rm]'),b=e.target.closest('[data-rb]');if(a)state.kept.splice(+a.dataset.rm,1);else if(b)state.busy.splice(+b.dataset.rb,1);else return;state.done=null;draw()});
-$('kept').addEventListener('change',e=>{const s=e.target;if(!s.dataset.k)return;state.kept[+s.dataset.k].nbrs[+s.dataset.j]=s.value;state.done=null;draw()});
+$('p3').addEventListener('click',e=>{const y=e.target.closest('[data-yes]');if(y){state.kept[+y.dataset.yes].ask=[];draw();($('guess').querySelector('[data-yes]')||$('n3')).focus();return}
+ const a=e.target.closest('[data-rm]'),b=e.target.closest('[data-rb]');if(a)state.kept.splice(+a.dataset.rm,1);else if(b)state.busy.splice(+b.dataset.rb,1);else return;state.done=null;draw()});
+$('p3').addEventListener('change',e=>{const s=e.target;if(!s.dataset.k)return;const[g,nbr]=s.value.split('|');pickSec(state.kept[+s.dataset.k],+s.dataset.j,+g,nbr);state.done=null;draw()});
 $('bf').addEventListener('submit',e=>{e.preventDefault();const s=$('bs').value,t=$('be').value;if(!s||!t||mins(s)>=mins(t)){$('bm').textContent='The end time needs to be after the start time.';return}$('bm').textContent='';state.done=null;state.busy.push({d:$('bd').value,s:mins(s),e:mins(t)});draw()});
+$('edit').addEventListener('click',()=>fold($('edit').getAttribute('aria-expanded')!=='true'));
 $('result').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),l=e.target.closest('[data-try]'),i=e.target.id;
  if(g){editing=true;return goTo(+g.dataset.go)}
  if(l){tryId=l.dataset.try;draw();if($('week').getBoundingClientRect().top<0)$('week').scrollIntoView();return}
  if(i==='all'){$('others').scrollIntoView();$('count').focus({preventScroll:true})}
  if(e.target.closest('.live'))count('live listing');
  if(i==='next'){count('next match');const o=find().out,k=o.findIndex(x=>x.c.id===tryId);tryId=o[(k+1)%o.length].c.id;draw()}
- if(i==='use'){count('added class');const o=find().out.find(o=>o.c.id===tryId);state.undo=null;if(o.sw){state.undo={id:o.sw.k.id,i:o.sw.i,nbr:o.sw.from.nbr};o.sw.k.nbrs[o.sw.i]=o.sw.to.nbr}state.kept.push({id:o.c.id,g:o.r.g,nbrs:o.r.secs.map(s=>s.nbr)});state.done=o.c.id;goTo(0)}
- if(i==='undo'){tryId=state.done;state.kept=state.kept.filter(k=>k.id!==state.done);const u=state.undo,k=u&&state.kept.find(k=>k.id===u.id);if(k)k.nbrs[u.i]=u.nbr;state.undo=state.done=null;goTo(0)}
+ if(i==='use'){count('added class');const o=find().out.find(o=>o.c.id===tryId);state.undo=null;if(o.sw){state.undo={id:o.sw.k.id,i:o.sw.i,g:o.sw.k.g,nbr:o.sw.from.nbr};o.sw.k.nbrs[o.sw.i]=o.sw.to.nbr;o.sw.k.g=o.sw.g}state.kept.push({id:o.c.id,g:o.r.g,nbrs:o.r.secs.map(s=>s.nbr)});state.done=o.c.id;goTo(0)}
+ if(i==='undo'){tryId=state.done;state.kept=state.kept.filter(k=>k.id!==state.done);const u=state.undo,k=u&&state.kept.find(k=>k.id===u.id);if(k){k.nbrs[u.i]=u.nbr;k.g=u.g??k.g}state.undo=state.done=null;goTo(0)}
  if(i==='again'){Object.assign(state,{done:null,full:null,fr:'',any:false,fc:'',fl:''});editing=false;goTo(1)}
  if(i==='more'){shown+=20;draw()}});
 $('ex').addEventListener('click',()=>{Object.assign(state,start0(),{full:'XINF 2010',fr:'Arts'});['XDAT 3120','XINF 3150','XPOL 1410'].forEach(keep);goTo(0)});
