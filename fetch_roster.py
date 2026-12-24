@@ -111,6 +111,9 @@ def convert(course):
             high.append(group.get("unitsMaximum") or 0)
     if not groups:
         return None
+    if len(set(zip(low, high))) > 1:  # credits depend on the section, as in BIOEE 1610 (3 or 4)
+        for saved, *credits in zip(groups, low, high):
+            saved["cr"] = credits
     needs = {}
     for attr in course.get("crseAttrs") or []:
         kind = f"{attr.get('attrDescr', '')} {attr.get('attrDescrShort', '')}"
@@ -180,7 +183,12 @@ def main():
             course = convert(raw)
             if course:
                 if course["id"] in courses:  # same code listed twice (e.g. topics)
-                    courses[course["id"]]["groups"] += course["groups"]
+                    first = courses[course["id"]]
+                    for listing in (first, course):
+                        for group in listing["groups"]:
+                            group.setdefault("cr", listing["cr"])
+                    first["groups"] += course["groups"]
+                    first["cr"] = [min(first["cr"][0], course["cr"][0]), max(first["cr"][1], course["cr"][1])]
                 else:
                     courses[course["id"]] = course
         print(f"{number}/{len(queue)} {subject}: {len(courses)} classes so far")
