@@ -1,5 +1,6 @@
 """Checks for the roster download. No internet needed: python3 -m unittest discover tests"""
 import contextlib
+import http.client
 import io
 import json
 import sys
@@ -114,6 +115,17 @@ class Download(unittest.TestCase):
         self.assertEqual(self.requests, 9)
         self.assertEqual(self.out.read_text(), "last good file")
 
+    def test_dropped_connection_is_retried(self):
+        drops = [ConnectionResetError("reset"), http.client.IncompleteRead(b"{")]
+
+        def answer(subject):
+            if drops:
+                raise drops.pop()
+
+        self.run_script(answer, "--strict")
+        self.assertEqual(len(json.loads(self.out.read_text())["courses"]), 5)
+        self.assertEqual(self.waits[:3], [3, 12, 21])
+
     def test_strict_keeps_last_good_file(self):
         with self.assertRaises(SystemExit):
             self.run_script(lambda subject: 500 if subject == "C" else None, "--strict")
@@ -127,7 +139,8 @@ class Start(unittest.TestCase):
         for hours, expected in ((11, True), (13, False)):
             path.write_text(json.dumps({"meta": {"fetched": (now - timedelta(hours=hours)).isoformat()}}))
             self.assertEqual(start.is_fresh(path, now), expected)
-
+        path.write_text(json.dumps({"meta": {"fetched": now.isoformat(), "partial": True}}))
+        self.assertFalse(start.is_fresh(path, now))  # a few subjects only
 
 
 class Counts(unittest.TestCase):

@@ -17,6 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Gr
 h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,48px);font-weight:500;line-height:1.1;text-wrap:balance}h1:focus{outline:0}h3,.h3{font-size:16px;font-weight:600;line-height:1.35}
 .mid{color:var(--mid)}.sm{font-size:14px}
 button,select,input{font:inherit;color:inherit;min-height:48px;border:1px solid var(--line);background:var(--deep);border-radius:4px;padding:8px 14px;max-width:100%}
+select{-webkit-appearance:none;appearance:none;padding-right:38px;text-overflow:ellipsis;background:var(--deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23eef3ff' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
 button{cursor:pointer;background:none}button:hover{border-color:var(--ink)}
 .go{min-height:56px;background:#fff;border-color:#fff;color:#0a1f4d;font-weight:600;font-size:17px;padding-inline:28px}.go:hover{background:#dce6ff}
 .txt{border:0;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
@@ -219,7 +220,10 @@ const counts=c=>c?c.req.filter(r=>suf(r.v)===state.col):[];
 const auto=()=>{const m=counts(by[state.full]);return m.length===1?m[0].v:''};
 const setHash=()=>{try{if(location.hash.slice(1)!==NAMES[state.step])location.hash=NAMES[state.step]}catch{}};
 const fold=o=>{$('edit').closest('.sum').classList.toggle('open',o);$('edit').setAttribute('aria-expanded',o)};
-function goTo(n,focus=true){fold(false);state.step=n;setHash();draw();scrollTo(0,0);if(focus)(n?$('p'+n).querySelector('h1'):$('pick').querySelector('h1'))?.focus({preventScroll:true})}
+// A double tap must not also press whatever button lands under the finger on the next screen.
+let moved=-1e4;
+addEventListener('click',e=>{if(e.detail&&performance.now()-moved<350){e.preventDefault();e.stopPropagation()}},true);
+function goTo(n,focus=true){moved=performance.now();fold(false);state.step=n;setHash();draw();scrollTo(0,0);if(focus)(n?$('p'+n).querySelector('h1'):$('pick').querySelector('h1'))?.focus({preventScroll:true})}
 const nextStep=n=>{if(editing){editing=false;goTo(0)}else goTo(n)};
 const about=(c,g)=>cred(c,g)+(counts(c).length?', counts for '+counts(c).map(r=>r.d).join(', '):'');
 const phone=matchMedia('(max-width:899px)');phone.addEventListener('change',()=>D&&draw());
@@ -268,7 +272,7 @@ function draw3(){
  const row=(k,i)=>{const c=by[k.id],ask=k.ask||[],cl=clash(secs(k).flatMap(s=>s.meets),busy(k));
   return`<div class="row${ask.length?' unsure':''}"><div><h2 class="h3">${esc(c.id)} ${esc(c.title)}</h2>${ask.length?'<p class="sm">We guessed your section. Is it right?</p>':''}${parts(k).map((t,j)=>t.length>1?`<select id="s${i}-${j}" data-k="${i}" data-j="${j}" aria-label="${esc(c.id)} ${esc(ty(t[0].s))} section">${t.map(({s,g})=>`<option value="${g}|${esc(s.nbr)}"${k.g===g&&k.nbrs[j]===s.nbr?' selected':''}>${esc(ty(s))} ${esc(s.sec)}: ${esc(when(s).replace(/–\d+(:\d+)? [AP]M/g,''))}</option>`).join('')}</select>`:`<p class="sm mid">${esc(when(t[0].s))}</p>`).join('')}${cl?'<p class="sm">Overlaps something else in your week.</p>':''}${ask.length?`<button data-yes="${i}" id="yes${i}" aria-label="Yes, that's mine: ${esc(c.id)}">Yes, that's mine</button>`:''}</div><button class="txt sm" data-rm="${i}" aria-label="Remove ${esc(c.id)}">Remove</button></div>`};
  const rows=q=>state.kept.map((k,i)=>!!k.ask?.length===q?row(k,i):'').join('');
- $('guess').innerHTML=rows(true);
+ $('guess').innerHTML=(lost()?`<p style="margin-top:12px">${esc(lost())}</p>`:'')+rows(true);
  $('kept').innerHTML=rows(false)+state.busy.map((b,i)=>`<div class="row"><div>Busy ${DN[b.d]} ${tm(b.s)}–${tm(b.e)}</div><button class="txt sm" data-rb="${i}" aria-label="Remove busy time">Remove</button></div>`).join('')}
 function draw0(){
  const f=by[state.full],R=new Map(reqs());
@@ -286,7 +290,7 @@ function draw0(){
  count(!hit?'results: none fit':hit.sw?'results: fit with a switch':'results: some fit');
  if(!hit){$('pick').innerHTML=`<h1 tabindex="-1">No open class fits yet</h1><p>${!n.match?'Nothing matches that requirement with your other limits.':!n.open?`${n.match} match, but none has open seats in every part it needs.`:`${n.open} have seats, but they overlap your week or have no listed time.${state.kept.length?' Switching one section of a class on your schedule doesn\'t help either.':''}`}</p>`;$('dock').innerHTML=n.open?'<button class="go" data-go="3">Change my schedule</button>':'<button class="go" data-go="2">Change requirement</button>';return}
  const{c,r,sw}=hit,g=state.kept.filter(k=>k.ask?.length).map(k=>k.id);
- $('pick').innerHTML=`<p class="mid" style="margin:0">${out.length>1?`${at+1} of ${out.length} that fit, fewest limits first`:'1 open class fits'}${out.length>1?' <button class="txt" id="all">See all</button>':''}</p><h1 class="code" tabindex="-1">${esc(c.id)}</h1><p class="ttl">${esc(c.title)}</p><p>${r.secs.map(s=>esc((r.secs.length>1?ty(s)+' ':'')+when(s))).join('<br>')}</p><ul class="facts">${facts(c,r)}</ul>${sw?`<p>Fits if you switch ${esc(sw.k.id)} from ${esc(ty(sw.from))} ${esc(sw.from.sec)} to ${esc(ty(sw.to))} ${esc(sw.to.sec)} (${esc(when(sw.to))}).</p>`:''}${g.length?`<p>We guessed your ${esc(g.join(' and '))} section${g.length>1?'s':''}. <button class="txt" data-go="3">Check ${g.length>1?'them':'it'}</button></p>`:''}`;
+ $('pick').innerHTML=`<p class="mid" style="margin:0">${out.length>1?`${at+1} of ${out.length} that fit, fewest limits first`:'1 open class fits'}${out.length>1?' <button class="txt" id="all">See all</button>':''}</p><h1 class="code" tabindex="-1">${esc(c.id)}</h1><p class="ttl">${esc(c.title)}</p><p>${r.secs.map(s=>esc((r.secs.length>1?ty(s)+' ':'')+when(s))).join('<br>')}</p><ul class="facts">${facts(c,r)}</ul>${sw?`<p>Fits if you switch ${esc(sw.k.id)} from ${esc(ty(sw.from))} ${esc(sw.from.sec)} to ${esc(ty(sw.to))} ${esc(sw.to.sec)} (${esc(when(sw.to))}).</p>`:''}${lost()?`<p>${esc(lost())} <button class="txt" data-go="3">Check your schedule</button></p>`:''}${g.length?`<p>We guessed your ${esc(g.join(' and '))} section${g.length>1?'s':''}. <button class="txt" data-go="3">Check ${g.length>1?'them':'it'}</button></p>`:''}`;
  $('dock').innerHTML=(out.length>1?'<button id="next">Next match</button>':'')+'<button class="go" id="use">Add to my week</button>';
  if(out.length>1){$('others').hidden=false;$('count').textContent=`All ${out.length} matches`;
   if(at>=shown)shown=at+1;
@@ -319,12 +323,22 @@ function facts(c,r){
  const f=by[state.full],q=c.req.find(x=>x.v===state.fr),cr=cred(c,r.g),fc=f&&cred(f),lim=[c.pre&&`Prerequisite: ${c.pre}`,...limits(c,r.secs)].filter(Boolean);
  return[D.meta.sample?'Open seats':`Seats open ${esc(ago())} <a class="live" target="_blank" rel="noopener" href="${live(c.id)}" aria-label="Check live listing for ${esc(c.id)}">Check live</a>`,
   q&&`Counts for ${esc(q.d)}`,esc(cr+(f?cr===fc?`, same as ${f.id}`:` (${f.id} is ${fc})`:'')),...(lim.length?lim.map(esc):['No limits or prerequisites listed'])].filter(Boolean).map(t=>`<li>${t}</li>`).join('')}
-const start0=()=>({kept:[],busy:[],full:null,fr:'',any:false,fc:'',fl:'',fe:'0',col:'',done:null,step:1});
+// New data can move, cancel or add sections. Find each saved class again. Ask about any part that's gone, and say so if the whole class is.
+function refit(k){
+ const c=by[k.id],G=c?c.groups.map((g,i)=>[i,types(g)]).filter(x=>x[1].length):[];
+ if(!G.length)return state.lost.push(k.id),null;
+ const n=T=>T.filter(t=>t.some(s=>k.nbrs.includes(s.nbr))).length,[g,T]=G.reduce((a,b)=>n(b[1])>n(a[1])||n(b[1])===n(a[1])&&b[0]===k.g?b:a);
+ const ask=[],nbrs=T.map((t,j)=>{const s=t.find(s=>k.nbrs.includes(s.nbr));if(!s||g===k.g&&k.ask?.includes(j))ask.push(j);return(s||t[0]).nbr});
+ return{id:k.id,g,nbrs,ask}}
+const lost=()=>state.lost.length?`${state.lost.join(' and ')} ${state.lost.length>1?'are':'is'} no longer in Cornell's list, so we took ${state.lost.length>1?'them':'it'} off your schedule.`:'';
+const start0=()=>({lost:[],kept:[],busy:[],full:null,fr:'',any:false,fc:'',fl:'',fe:'0',col:'',done:null,step:1});
 function use(data){
  if(!data||!Array.isArray(data.courses)||!data.courses.length||!data.meta)throw Error('This is not a roster file made by fetch_roster.py.');
  D=data;by=Object.fromEntries(D.courses.map(c=>[c.id,c]));state=start0();editing=false;tryId=null;shown=20;
  try{const s=JSON.parse(localStorage.getItem(key()));if(s&&Array.isArray(s.kept)&&Array.isArray(s.busy))state={...state,...s}}catch{}
- state.kept=state.kept.filter(k=>by[k.id]?.groups[k.g]&&secs(k).length===k.nbrs.length);if(!by[state.full])state.full=null;
+ state.kept=state.kept.filter(k=>k?.id&&Array.isArray(k.nbrs)).map(refit).filter(Boolean);if(!by[state.full])state.full=null;
+ if(state.fr&&!reqs().some(r=>r[0]===state.fr)){state.fr='';if(!state.step)state.step=2}
+ const u=state.undo;if(u&&!by[u.id]?.groups[u.g]?.secs.some(s=>s.nbr===u.nbr))state.undo=null;
  if(!state.kept.some(k=>k.id===state.done))state.done=null;if(!state.step&&!ready())state.step=1;
  $('srcText').textContent=D.meta.sample?'':`${D.courses.length.toLocaleString()} classes for ${term()}. ${fresh()}`+(D.courses.some(c=>c.groups.some(g=>g.secs.some(s=>s.open==='O')))?'':' No open seats were found in this file, so check the seat data.');
  setHash();draw()}
@@ -336,7 +350,7 @@ $('back').addEventListener('click',()=>{if(editing){editing=false;goTo(ready()?0
 $('opts').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const v=b.dataset.r;state.any=v==='*';state.fr=state.any?'':v;state.done=tryId=null;draw()});
 $('col').addEventListener('change',e=>{state.col=e.target.value;state.fr=auto();if(state.fr)state.any=false;state.done=tryId=null;draw()});
 for(const x of['fc','fl','fe'])$(x).addEventListener('change',e=>{state[x]=e.target.value;state.done=null;draw()});
-$('n2').addEventListener('click',()=>{count(state.any?'chose anything open':'chose requirement');nextStep(3)});$('n3').addEventListener('click',()=>{editing=false;shown=20;goTo(0)});
+$('n2').addEventListener('click',()=>{count(state.any?'chose anything open':'chose requirement');nextStep(3)});$('n3').addEventListener('click',()=>{editing=false;state.lost=[];shown=20;goTo(0)});
 $('p3').addEventListener('click',e=>{const y=e.target.closest('[data-yes]');if(y){state.kept[+y.dataset.yes].ask=[];draw();($('guess').querySelector('[data-yes]')||$('n3')).focus();return}
  const a=e.target.closest('[data-rm]'),b=e.target.closest('[data-rb]');if(a)state.kept.splice(+a.dataset.rm,1);else if(b)state.busy.splice(+b.dataset.rb,1);else return;state.done=null;draw()});
 $('p3').addEventListener('change',e=>{const s=e.target;if(!s.dataset.k)return;const[g,nbr]=s.value.split('|');pickSec(state.kept[+s.dataset.k],+s.dataset.j,+g,nbr);state.done=null;draw()});

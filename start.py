@@ -3,7 +3,7 @@
     python3 start.py                               every subject (about 10 minutes the first time)
     python3 start.py --subjects INFO ORIE STSCI    a quick start with three
 
-Downloads the roster with fetch_roster.py if there is none or it is over 12 hours old,
+Downloads the roster with fetch_roster.py if there is none, it has only some subjects, or it is over 12 hours old,
 then opens the site at http://localhost:8000. If a download fails, the last good one is used.
 """
 import json
@@ -20,8 +20,11 @@ ROSTER = HERE / "public" / "roster.json"
 
 def is_fresh(path, now=None):
     try:
-        fetched = datetime.fromisoformat(json.loads(path.read_text(encoding="utf-8"))["meta"]["fetched"])
+        meta = json.loads(path.read_text(encoding="utf-8"))["meta"]
+        fetched = datetime.fromisoformat(meta["fetched"])
     except (OSError, ValueError, KeyError):
+        return False
+    if meta.get("partial"):  # left over from a quick start with a few subjects
         return False
     return (now or datetime.now(timezone.utc)) - fetched < timedelta(hours=12)
 

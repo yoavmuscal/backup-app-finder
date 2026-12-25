@@ -9,6 +9,7 @@ one per second, so this stays well under the limit.
 """
 import argparse
 import html
+import http.client
 import json
 import re
 import sys
@@ -32,7 +33,10 @@ def get(method, **params):
         try:
             request = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(request, timeout=30) as response:
-                return json.load(response).get("data")
+                answer = json.load(response)
+            if not isinstance(answer, dict):
+                raise ValueError("not a class list")
+            return answer.get("data")
         except urllib.error.HTTPError as error:
             if error.code == 404:  # the subject has no classes this term
                 return None
@@ -40,7 +44,7 @@ def get(method, **params):
                 sys.exit(f"Cornell refused the request ({error.code}). Nothing saved. "
                          "Wait at least a few hours before trying again.")
             problem = error
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+        except (OSError, http.client.HTTPException, ValueError) as error:  # no connection, cut off, or not JSON
             problem = error
     raise RuntimeError(f"{url} failed: {problem}")
 
@@ -208,7 +212,7 @@ def main():
     drop_usual_dates(courses.values())
     fetched = datetime.now(timezone.utc).isoformat()
     with open(args.out, "w", encoding="utf-8") as file:
-        json.dump({"meta": {"roster": args.roster, "fetched": fetched}, "courses": list(courses.values())},
+        json.dump({"meta": {"roster": args.roster, "fetched": fetched, "partial": bool(args.subjects)}, "courses": list(courses.values())},
                   file, ensure_ascii=False, separators=(",", ":"))
 
     print(f"\nSaved {len(courses)} classes to {args.out}")
