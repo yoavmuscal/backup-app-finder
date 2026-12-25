@@ -163,7 +163,10 @@ def main():
 
     subjects = args.subjects
     if not subjects:
-        subjects = [s["value"] for s in (get("config/subjects", roster=args.roster) or {}).get("subjects", [])]
+        try:
+            subjects = [s["value"] for s in (get("config/subjects", roster=args.roster) or {}).get("subjects", [])]
+        except RuntimeError as error:
+            sys.exit(f"Nothing saved. The site may be down, so try again later. ({error})")
     if not subjects:
         sys.exit(f"No subjects found for {args.roster}. Check the roster code.")
 

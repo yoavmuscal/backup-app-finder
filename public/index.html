@@ -329,6 +329,7 @@ function refit(k){
  if(!G.length)return state.lost.push(k.id),null;
  const n=T=>T.filter(t=>t.some(s=>k.nbrs.includes(s.nbr))).length,[g,T]=G.reduce((a,b)=>n(b[1])>n(a[1])||n(b[1])===n(a[1])&&b[0]===k.g?b:a);
  const ask=[],nbrs=T.map((t,j)=>{const s=t.find(s=>k.nbrs.includes(s.nbr));if(!s||g===k.g&&k.ask?.includes(j))ask.push(j);return(s||t[0]).nbr});
+ if(!ask.length&&k.nbrs.some(x=>!nbrs.includes(x)))ask.push(0); // a whole part, such as the only lecture, is gone
  return{id:k.id,g,nbrs,ask}}
 const lost=()=>state.lost.length?`${state.lost.join(' and ')} ${state.lost.length>1?'are':'is'} no longer in Cornell's list, so we took ${state.lost.length>1?'them':'it'} off your schedule.`:'';
 const start0=()=>({lost:[],kept:[],busy:[],full:null,fr:'',any:false,fc:'',fl:'',fe:'0',col:'',done:null,step:1});
