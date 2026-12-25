@@ -13,6 +13,7 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 - Count only how many visits reach each step, by the step's name. Never send a class, requirement, schedule or ID. Step names live in `worker.js`, `counts.py` and the page, and a test checks they match.
 - Suggestion order: undergraduate first, then fewest barriers (permission, limits, prerequisites), same credits, closest level, most shared requirements, same subject, then alphabetical.
 - Three questions, one per screen: full class, requirement, current schedule ("What's already on your schedule?"). Then one suggestion at a time.
+- The first screen says "Your class is full, but there are other options", and its example schedule acts that out once in about 3 seconds. It stops when the student types, and people who turn off motion see the finished picture. Keep it an explanation, not decoration.
 - A suggestion shows a few plain facts: when seats were checked, the requirement, the credits, and any prerequisites or limits. Keep it that short.
 - The page guesses a section when a class has several, marks it as a guess, and asks the student to confirm it. If they skip that, the suggestion says so.
 - On phones the answers fold into one line and empty hours shrink, so the suggested class stays in view.
