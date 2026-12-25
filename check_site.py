@@ -14,7 +14,7 @@ MAX_HOURS = 20  # older than this means two refreshes in a row were missed
 
 
 def fetch(url, body=None, headers=None):
-    request = urllib.request.Request(url, data=body, headers={"User-Agent": "backup-class-finder-check", **(headers or {})})
+    request = urllib.request.Request(url, data=body, headers={"User-Agent": "backup-course-finder-check", **(headers or {})})
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return response.status, response.headers, response.read().decode()
