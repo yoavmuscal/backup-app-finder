@@ -34,15 +34,29 @@ These need no internet. They cover the download and conversion, not the page.
 
 ## Host it on Cloudflare
 
-Merge to `main` first, because Cloudflare builds that branch. The free plan is enough.
+You need a free Cloudflare account and access to this GitHub repository. Cloudflare builds the `main` branch, so merge your changes there first. Button names in the dashboard may differ slightly.
 
-1. Create a Cloudflare account. In Workers & Pages, create a Worker by importing this GitHub repository. Name it `backup-app-finder`, the same as in `wrangler.jsonc`.
-2. Build command: `python3 fetch_roster.py --roster SP27 --strict --out public/roster.json`
-3. Deploy command: `npx wrangler deploy`
-4. Turn off builds for branches other than `main`. Every build downloads all the classes from Cornell, so each extra build adds a download on top of the two a day. Merging to `main` also starts one, so group changes together.
+### Put the site online
+
+1. In the Cloudflare dashboard, open Workers & Pages and create a Worker by importing this GitHub repository. Name it `backup-app-finder`, the same as in `wrangler.jsonc`.
+2. Set the build command:
+
+       python3 fetch_roster.py --roster SP27 --strict --out public/roster.json
+
+3. Set the deploy command:
+
+       npx wrangler deploy
+
+4. Turn off builds for branches other than `main`. If you don't see this yet, look in the Worker's Settings, under Builds, after you create it. Every build downloads all the classes from Cornell, so each extra build adds a download on top of the two a day. Merging to `main` also starts one, so group changes together.
 5. Deploy. The build takes about 10 minutes. If it asks you to turn on Analytics Engine, do that and retry.
-6. In the Worker's Settings, under Builds, create a deploy hook for the `main` branch and copy its address.
-7. In Settings, add the address as a secret named `DEPLOY_HOOK`, in the Worker's own variables and secrets, not the build ones. Never commit or share it: anyone who has it can start builds.
+6. Open the Worker's address, shown in the dashboard. The bottom of the first screen should say how many classes loaded and when they were updated.
+
+### Turn on the two daily refreshes
+
+1. In the Worker's Settings, under Builds, create a deploy hook for the `main` branch and copy its address.
+2. In Settings, add the address as a secret named `DEPLOY_HOOK`, in the Worker's own variables and secrets, not the build ones. Never commit or share it: anyone who has it can start builds.
+
+The refresh times are already set in `wrangler.jsonc`.
 
 ### Check that a refresh publishes new data
 
@@ -54,6 +68,13 @@ Merge to `main` first, because Cloudflare builds that branch. The free plan is e
 3. Test the schedule: wait for the next run (10:47 AM or 8:47 PM Eastern, an hour later in summer), give it 15 minutes, and run step 1 again.
 
 If a refresh fails, the site keeps the last good data and tells students how old it is.
+
+### If something goes wrong
+
+- **A build fails:** open it in the Worker's Builds list and read the last lines of the log.
+- **The log says Cornell refused the request (401, 403 or 429):** don't retry. Wait at least a few hours. If it happens again, stop the refreshes and email coursenroll@cornell.edu.
+- **The page says the class data didn't load:** check that the build command ends with `--out public/roster.json`.
+- **You need to stop the refreshes:** delete the `DEPLOY_HOOK` secret and the deploy hook. The site stays up with its last data.
 
 ## See how people use it
 
