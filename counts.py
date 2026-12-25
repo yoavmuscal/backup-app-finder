@@ -13,7 +13,7 @@ import sys
 import urllib.error
 import urllib.request
 
-STEPS = ["opened", "data failed", "chose full class", "no full class", "chose requirement", "chose anything open",
+STEPS = ["opened", "data failed", "page error", "chose full class", "no full class", "chose requirement", "chose anything open",
          "results: some fit", "results: fit with a switch", "results: none fit",
          "next match", "live listing", "added class"]
 
