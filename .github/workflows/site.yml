@@ -1,0 +1,19 @@
+# Once a day, check that the live site works and its class data is fresh. GitHub emails you when this fails.
+# Needs the site's address: Settings > Secrets and variables > Actions > Variables > SITE_URL. Until then it does nothing.
+name: Live site
+on:
+  schedule:
+    - cron: "43 16 * * *" # UTC, about an hour after the late-morning refresh
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 check_site.py "$SITE_URL"
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}

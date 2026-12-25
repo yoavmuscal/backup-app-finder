@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import check_site
 import counts
 import fetch_roster
 import start
@@ -141,6 +142,19 @@ class Start(unittest.TestCase):
             self.assertEqual(start.is_fresh(path, now), expected)
         path.write_text(json.dumps({"meta": {"fetched": now.isoformat(), "partial": True}}))
         self.assertFalse(start.is_fresh(path, now))  # a few subjects only
+
+
+class CheckSite(unittest.TestCase):
+    def roster(self, hours, classes=1500, open_status="O", **meta):
+        fetched = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+        section = {"open": open_status}
+        return json.dumps({"meta": {"fetched": fetched, **meta}, "courses": [{"groups": [{"secs": [section]}]}] * classes})
+
+    def test_finds_stale_or_broken_data(self):
+        self.assertEqual(check_site.check_roster(self.roster(2)), [])
+        for bad in (self.roster(26), self.roster(2, classes=30), self.roster(2, partial=True),
+                    self.roster(2, open_status="C"), "<html>", "{}", "[]"):
+            self.assertEqual(len(check_site.check_roster(bad)), 1, bad[:60])
 
 
 class Counts(unittest.TestCase):

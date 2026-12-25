@@ -30,7 +30,13 @@ To check it on a phone on the same Wi-Fi, run `python3 -m http.server 8000 --bin
 
     python3 -m unittest discover tests
 
-These need no internet. They cover the download and conversion, not the page.
+These need no internet. They cover the download, the conversion and the live-site check. The page and the Worker have their own tests, with made-up classes:
+
+    npm install --no-save --no-package-lock playwright
+    npx playwright install chromium
+    node --test tests/*.test.mjs
+
+GitHub runs all of them on every pull request and every change to `main`. None of them contact Cornell.
 
 ## Host it on Cloudflare
 
@@ -69,11 +75,20 @@ The refresh times are already set in `wrangler.jsonc`.
 
 If a refresh fails, the site keeps the last good data and tells students how old it is.
 
+### Watch the live site
+
+1. Run the check yourself after a deploy: `python3 check_site.py https://YOUR-SITE`
+2. Have GitHub run it every day: in this repository's Settings, under Secrets and variables, Actions, Variables, add `SITE_URL` with the site's address. GitHub emails you if the site is down or two refreshes in a row were missed.
+3. In `public/index.html`, change `/og.png` in the `og:image` line to the full address, such as `https://YOUR-SITE/og.png`. Many apps need that to show the picture when someone shares the link.
+
+Errors from the Worker, such as a refresh that couldn't start, are in its Logs in Cloudflare.
+
 ### If something goes wrong
 
 - **A build fails:** open it in the Worker's Builds list and read the last lines of the log.
 - **The log says Cornell refused the request (401, 403 or 429):** don't retry. Wait at least a few hours. If it happens again, stop the refreshes and email coursenroll@cornell.edu.
 - **The page says the class data didn't load:** check that the build command ends with `--out public/roster.json`.
+- **A change broke the site:** in the Worker's Deployments, open the menu on the last good version and choose Rollback. Then revert the change on `main` too, or the next refresh will publish it again.
 - **You need to stop the refreshes:** delete the `DEPLOY_HOOK` secret and the deploy hook. The site stays up with its last data.
 
 ## See how people use it

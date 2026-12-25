@@ -35,8 +35,10 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 - `public/index.html`: the whole page, with no build step. Without `roster.json` it shows made-up sample classes (codes starting with X) on localhost only. Anywhere else it says the data didn't load.
 - `fetch_roster.py`: downloads the roster. Python standard library only.
 - `start.py`: runs the site locally. Calls `fetch_roster.py` when the data is missing or over 12 hours old.
-- `tests/`: offline checks for the download. Run them after changing `fetch_roster.py` or `start.py`.
-- `worker.js`: starts a rebuild on schedule through the `DEPLOY_HOOK` secret, and records the step counts.
+- `tests/`: `test_fetch.py` (download, no internet), `worker.test.mjs`, and `page.test.mjs` (clicks through the page with made-up classes; needs Playwright). GitHub runs them all on pull requests and on `main`.
+- `check_site.py`: checks the live site and how old its data is. GitHub runs it daily once the `SITE_URL` variable is set.
+- `public/_headers`: security headers. A new outside host, such as a font or script, must be added there or browsers block it.
+- `worker.js`: starts a rebuild on schedule through the `DEPLOY_HOOK` secret, records the step counts, and serves the 404 page.
 - `counts.py`: prints the step counts from the live site. Its token stays in an environment variable.
 - `wrangler.jsonc`: Cloudflare settings, including the refresh times.
 
@@ -46,6 +48,7 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 
     python3 start.py --subjects INFO ORIE STSCI
     python3 -m unittest discover tests
+    node --test tests/*.test.mjs
 
 ## Known so far
 
@@ -72,6 +75,7 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 
 ## Not checked yet
 
+- Rate limiting on `/step` is not set up. Someone could inflate the counts, but not read or change anything.
 - The build, deploy hook, schedule and step counts on Cloudflare itself.
 - The page on a real phone. It has only been tested in a browser at phone size.
 
