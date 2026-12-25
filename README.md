@@ -60,7 +60,7 @@ You need a free Cloudflare account and access to this GitHub repository. Cloudfl
 ### Connect backupcoursefinder.com
 
 1. Add the domain to the same Cloudflare account. If you bought it somewhere else, change its nameservers at the seller to the two Cloudflare gives you, and wait until Cloudflare shows it as active.
-2. In the Worker, find Domains (in some versions, Settings, then Domains & Routes) and add `backupcoursefinder.com` as a custom domain. Cloudflare sets up the DNS record and HTTPS.
+2. The domain is already set under `routes` in `wrangler.jsonc`, so the next Cloudflare build of `main` connects it and sets up the DNS record and HTTPS. Don't merge that setting before the domain is active, or the build may fail. The free workers.dev address keeps working.
 3. Open https://backupcoursefinder.com and check the first screen. If you already set `SITE_URL`, change it to this address.
 
 Schedules are saved per address, so anyone who used the free address has to enter theirs again.
