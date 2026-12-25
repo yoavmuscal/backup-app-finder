@@ -38,7 +38,7 @@ label{display:block;font-size:14px;color:var(--mid)}label select,label input{dis
 .hint{padding:12px 0 2px}.eg .b,.eg .h,.eg .hrs{opacity:.9}.eg .try{background:#c9d3ea}.grid.mini.eg{margin-top:8px}.grid.mini.eg .day,.grid.mini.eg .hrs{height:calc(var(--n)*25px)}@media(min-width:900px){#egm{display:none}}
 .end{margin-top:auto;position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 20px);padding:32px 0 24px}
 .end .go{width:100%}@media(min-width:700px){.end .go{width:auto;min-width:240px}}
-.pickreq{display:grid;gap:10px;margin-top:20px}.pickreq button{text-align:left;min-height:56px;border-width:2px;padding:10px 16px;line-height:1.3}.pickreq button[aria-pressed=true]{border-color:#fff;background:var(--lift)}.pickreq b{font-weight:500}
+.pickreq{display:grid;gap:10px;margin-top:20px}.pickreq button{text-align:left;min-height:56px;border-width:2px;padding:10px 16px;line-height:1.3}.pickreq button:hover{border-color:#8aa5e8}.pickreq button[aria-pressed=true]{border-color:#fff;background:var(--lift)}.pickreq b{font-weight:500}
 summary{cursor:pointer;padding:14px 0;min-height:48px}
 .fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end;padding-bottom:8px}
 .row{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.row select{margin-top:8px}.row>button,.sum button{flex:none}.unsure{background:var(--lift);border:0;border-radius:4px;padding:14px 16px;margin-top:12px;position:relative;display:block}.unsure h2{padding-right:72px}.unsure>button{position:absolute;top:2px;right:16px}.unsure select{display:block;width:100%}.unsure div button{margin-top:10px}
@@ -76,7 +76,7 @@ summary{cursor:pointer;padding:14px 0;min-height:48px}
 #edit{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:0;min-height:44px;text-align:left}#edit u{text-underline-offset:4px;flex:none}@media(min-width:900px){#edit{display:none}}@media(max-width:899px){.sum{padding-block:4px}.sum:not(.open) .wrap>div,.sum.open #edit u{display:none}}
 .sum span{display:block;font-size:14px;color:var(--mid);line-height:1.25}.sum b{font-weight:500;line-height:1.3;display:block}
 .cols{display:grid;gap:36px;padding-block:14px 32px}@media(min-width:900px){.cols{padding-top:36px}}
-#pick h1{font-size:clamp(30px,3.6vw,40px);font-weight:600;margin-top:4px}#pick h1.code{font-size:clamp(44px,5.4vw,64px);letter-spacing:-.02em;line-height:1}@media(min-width:900px){#pick h1.code{margin-top:10px}}#pick .ttl{font-size:19px;font-weight:500;line-height:1.3;margin-top:8px}#pick .live{display:inline-block;padding:10px 0}.facts{list-style:none;margin:12px 0 0;padding:0;font-size:15px;line-height:1.35;display:grid;gap:6px}#pick .facts .live{padding:12px 0;margin:-12px 0 -12px 10px}#pick p .txt{min-height:44px}#pick p{margin-top:6px}#pick .acts{margin-top:18px}#pick #all{min-height:44px;margin-left:6px}.nbr{display:flex;flex-wrap:wrap;gap:4px 28px}.nbr b{display:block;font-size:30px;font-weight:600;line-height:1.1;user-select:all}
+#pick h1{font-size:clamp(30px,3.6vw,40px);font-weight:600;margin-top:4px}#pick h1.code{font-size:clamp(44px,5.4vw,64px);letter-spacing:-.02em;line-height:1}@media(min-width:900px){#pick h1.code{margin-top:10px}}#pick .ttl{font-size:19px;font-weight:500;line-height:1.3;margin-top:8px}#pick .live{display:inline-block;padding:10px 0}.facts{list-style:none;margin:12px 0 0;padding:0;font-size:15px;line-height:1.35;display:grid;gap:6px}#pick .facts .live{padding:12px 0;margin:-12px 0 -12px 10px}#pick p .txt{min-height:44px}.nb{white-space:nowrap}#pick .nb .txt{margin-block:-10px}#pick p{margin-top:6px}#pick .acts{margin-top:18px}#pick #all{min-height:44px;margin-left:6px}.nbr{display:flex;flex-wrap:wrap;gap:4px 28px}.nbr b{display:block;font-size:30px;font-weight:600;line-height:1.1;user-select:all}
 .grid{display:grid;grid-template-columns:30px repeat(var(--c,5),minmax(0,1fr));margin-top:20px}.grid .h{font-size:14px;color:var(--mid);padding:0 0 6px 6px}
 .day,.hrs{position:relative;height:max(clamp(270px,38vh,380px),calc(var(--n)*36px))}@media(min-width:900px){.day,.hrs{height:max(clamp(380px,56vh,520px),calc(var(--n)*36px))}}
 .day{border-left:1px solid var(--grid);background-image:var(--lines)}
@@ -85,7 +85,7 @@ summary{cursor:pointer;padding:14px 0;min-height:48px}
 .wide .b{font-size:11px;padding:2px 3px}.b.guess{background:var(--lift);border:1px dashed var(--mid)}.b.busy{background:var(--deep);border:1px dashed var(--line);color:var(--mid)}.b.gone{background:none;border:1px dashed var(--mid);color:var(--mid);text-decoration:line-through}.b.try{background:#fff;color:#0a1f4d;font-weight:600;z-index:2}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:899px){.dock{position:sticky;bottom:0;z-index:4;background:linear-gradient(transparent,var(--bg) 16px);padding:24px 0 16px;flex-wrap:nowrap}.dock>*{flex:1 1 0;min-height:56px;padding-inline:8px}.dock .go{flex-grow:1.5}}
-@media(min-width:900px){#week{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto 1fr;column-gap:64px}#pick #all{display:none}#week .grid{grid-column:2;grid-row:1/3;margin-top:0}#week .dock{align-self:start;margin-top:24px}#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}}
+@media(min-width:900px){#week{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto 1fr;column-gap:64px}#pick #all{display:none}#pick{min-height:350px}#week .grid{grid-column:2;grid-row:1/3;margin-top:0}#week .dock{align-self:start;margin-top:24px}#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}}
 #list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 14px}#list h3 span{font-weight:400}#list button[aria-pressed=true]{background:var(--lift)}@media(hover:hover){#list button:hover h3{text-decoration:underline;text-underline-offset:4px}}
 a{color:inherit;text-underline-offset:4px}.foot{padding-block:8px 32px}.foot p{max-width:75ch}
 </style>
@@ -158,7 +158,24 @@ function pickSec(k,j,g,nbr){
  k.g=g;k.nbrs=types(by[k.id].groups[g]).map((t,i)=>i?t[0].nbr:nbr);k.ask=unsure(k,1)}
 function keep(id){const c=by[id];if(!c||state.kept.some(k=>k.id===id))return;
  let r=combo(c,busy(),()=>true);if(!r){const g=c.groups.findIndex(g=>types(g).length);if(g<0)return;r={g,secs:types(c.groups[g]).map(t=>t[0])}}
- const k={id,g:r.g,nbrs:r.secs.map(s=>s.nbr)};k.ask=unsure(k);state.kept.push(k);if(state.full===id)state.full=null}
+ const k={id,g:r.g,nbrs:r.secs.map(s=>s.nbr)};k.ask=unsure(k);state.kept.push(k);if(state.full===id)state.full=null;settle()}
+// A guess can clash with something the student adds later. Move guesses, never confirmed sections, until everything fits.
+function settle(){
+ const G=state.kept.filter(k=>k.ask?.length),meets=S=>S.flatMap(s=>s.meets),bad=k=>{const S=secs(k);return S.some((s,i)=>clash(s.meets,[...busy(k),...meets(S.slice(i+1))]))};
+ if(!G.some(bad))return;
+ let left=2e4; // stop looking after this many tries, so a huge schedule can't freeze the page
+ const ways=function*(k,taken){
+  const c=by[k.id],sure=parts(k).map((o,j)=>o.length>1&&!k.ask.includes(j)),first=(a,ok)=>[...a.filter(ok),...a.filter(x=>!ok(x))];
+  for(const g of first(sure.some(Boolean)?[k.g]:c.groups.map((_,g)=>g),g=>g===k.g)){
+   const T=types(c.groups[g]);if(!T.length)continue;
+   const go=function*(j,S,t){if(j===T.length){yield{g,S};return}
+    for(const s of first(T[j],s=>k.nbrs.includes(s.nbr))){if(--left<0)return;if(g===k.g&&sure[j]&&s.nbr!==k.nbrs[j]||clash(s.meets,t))continue;yield*go(j+1,[...S,s],[...t,...s.meets])}};
+   yield*go(0,[],taken)}};
+ const set=(k,w)=>{if(w.g!==k.g){k.g=w.g;k.nbrs=w.S.map(s=>s.nbr);k.ask=unsure(k)}else k.nbrs=w.S.map(s=>s.nbr)};
+ const fixed=[...state.busy,...meets(state.kept.filter(k=>!G.includes(k)).flatMap(secs))],can=G.filter(k=>!ways(k,fixed).next().done);
+ const all=(i,t)=>{if(i===can.length)return[];for(const w of ways(can[i],t)){const rest=all(i+1,[...t,...meets(w.S)]);if(rest)return[w,...rest]}return null};
+ const W=all(0,fixed);if(W)return can.forEach((k,i)=>set(k,W[i]));
+ for(const k of can)if(bad(k)){left=2e4;const w=ways(k,busy(k)).next().value;if(w)set(k,w)}}
 // Every way to move one kept class to another open section without creating a new overlap.
 const switches=early=>state.kept.flatMap(k=>{const now=secs(k),B=busy(k);return now.flatMap((from,i)=>{
  const taken=[...B,...now.filter(s=>s!==from).flatMap(s=>s.meets)];
@@ -290,7 +307,7 @@ function draw0(){
  count(!hit?'results: none fit':hit.sw?'results: fit with a switch':'results: some fit');
  if(!hit){$('pick').innerHTML=`<h1 tabindex="-1">No open class fits yet</h1><p>${!n.match?'Nothing matches that requirement with your other limits.':!n.open?`${n.match} match, but none has open seats in every part it needs.`:`${n.open} have seats, but they overlap your week or have no listed time.${state.kept.length?' Switching one section of a class on your schedule doesn\'t help either.':''}`}</p>`;$('dock').innerHTML=n.open?'<button class="go" data-go="3">Change my schedule</button>':'<button class="go" data-go="2">Change requirement</button>';return}
  const{c,r,sw}=hit,g=state.kept.filter(k=>k.ask?.length).map(k=>k.id);
- $('pick').innerHTML=`<p class="mid" style="margin:0">${out.length>1?`${at+1} of ${out.length} that fit, fewest limits first`:'1 open class fits'}${out.length>1?' <button class="txt" id="all">See all</button>':''}</p><h1 class="code" tabindex="-1">${esc(c.id)}</h1><p class="ttl">${esc(c.title)}</p><p>${r.secs.map(s=>esc((r.secs.length>1?ty(s)+' ':'')+when(s))).join('<br>')}</p><ul class="facts">${facts(c,r)}</ul>${sw?`<p>Fits if you switch ${esc(sw.k.id)} from ${esc(ty(sw.from))} ${esc(sw.from.sec)} to ${esc(ty(sw.to))} ${esc(sw.to.sec)} (${esc(when(sw.to))}).</p>`:''}${lost()?`<p>${esc(lost())} <button class="txt" data-go="3">Check your schedule</button></p>`:''}${g.length?`<p>We guessed your ${esc(g.join(' and '))} section${g.length>1?'s':''}. <button class="txt" data-go="3">Check ${g.length>1?'them':'it'}</button></p>`:''}`;
+ $('pick').innerHTML=`<p class="mid" style="margin:0">${out.length>1?`${at+1} of ${out.length} that fit, fewest limits first`:'1 open class fits'}${out.length>1?' <button class="txt" id="all">See all</button>':''}</p><h1 class="code" tabindex="-1">${esc(c.id)}</h1><p class="ttl">${esc(c.title)}</p><p>${r.secs.map(s=>esc((r.secs.length>1?ty(s)+' ':'')+when(s))).join('<br>')}</p><ul class="facts">${facts(c,r)}</ul>${sw?`<p>Fits if you switch ${esc(sw.k.id)} from ${esc(ty(sw.from))} ${esc(sw.from.sec)} to ${esc(ty(sw.to))} ${esc(sw.to.sec)} (${esc(when(sw.to))}).</p>`:''}${lost()?`<p>${esc(lost())} <button class="txt" data-go="3">Check your schedule</button></p>`:''}${g.length?`<p>We guessed your ${esc(g.join(' and '))} <span class="nb">section${g.length>1?'s':''}. <button class="txt" data-go="3">Check ${g.length>1?'them':'it'}</button></span></p>`:''}`;
  $('dock').innerHTML=(out.length>1?'<button id="next">Next match</button>':'')+'<button class="go" id="use">Add to my week</button>';
  if(out.length>1){$('others').hidden=false;$('count').textContent=`All ${out.length} matches`;
   if(at>=shown)shown=at+1;
@@ -337,7 +354,7 @@ function use(data){
  if(!data||!Array.isArray(data.courses)||!data.courses.length||!data.meta)throw Error('This is not a roster file made by fetch_roster.py.');
  D=data;by=Object.fromEntries(D.courses.map(c=>[c.id,c]));state=start0();editing=false;tryId=null;shown=20;
  try{const s=JSON.parse(localStorage.getItem(key()));if(s&&Array.isArray(s.kept)&&Array.isArray(s.busy))state={...state,...s}}catch{}
- state.kept=state.kept.filter(k=>k?.id&&Array.isArray(k.nbrs)).map(refit).filter(Boolean);if(!by[state.full])state.full=null;
+ state.kept=state.kept.filter(k=>k?.id&&Array.isArray(k.nbrs)).map(refit).filter(Boolean);settle();if(!by[state.full])state.full=null;
  if(state.fr&&!reqs().some(r=>r[0]===state.fr)){state.fr='';if(!state.step)state.step=2}
  const u=state.undo;if(u&&!by[u.id]?.groups[u.g]?.secs.some(s=>s.nbr===u.nbr))state.undo=null;
  if(!state.kept.some(k=>k.id===state.done))state.done=null;if(!state.step&&!ready())state.step=1;
@@ -352,10 +369,10 @@ $('opts').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!
 $('col').addEventListener('change',e=>{state.col=e.target.value;state.fr=auto();if(state.fr)state.any=false;state.done=tryId=null;draw()});
 for(const x of['fc','fl','fe'])$(x).addEventListener('change',e=>{state[x]=e.target.value;state.done=null;draw()});
 $('n2').addEventListener('click',()=>{count(state.any?'chose anything open':'chose requirement');nextStep(3)});$('n3').addEventListener('click',()=>{editing=false;state.lost=[];shown=20;goTo(0)});
-$('p3').addEventListener('click',e=>{const y=e.target.closest('[data-yes]');if(y){state.kept[+y.dataset.yes].ask=[];draw();($('guess').querySelector('[data-yes]')||$('n3')).focus();return}
+$('p3').addEventListener('click',e=>{const y=e.target.closest('[data-yes]');if(y){state.kept[+y.dataset.yes].ask=[];settle();draw();($('guess').querySelector('[data-yes]')||$('n3')).focus();return}
  const a=e.target.closest('[data-rm]'),b=e.target.closest('[data-rb]');if(a)state.kept.splice(+a.dataset.rm,1);else if(b)state.busy.splice(+b.dataset.rb,1);else return;state.done=null;draw()});
-$('p3').addEventListener('change',e=>{const s=e.target;if(!s.dataset.k)return;const[g,nbr]=s.value.split('|');pickSec(state.kept[+s.dataset.k],+s.dataset.j,+g,nbr);state.done=null;draw()});
-$('bf').addEventListener('submit',e=>{e.preventDefault();const s=$('bs').value,t=$('be').value;if(!s||!t||mins(s)>=mins(t)){$('bm').textContent='The end time needs to be after the start time.';return}$('bm').textContent='';state.done=null;state.busy.push({d:$('bd').value,s:mins(s),e:mins(t)});draw()});
+$('p3').addEventListener('change',e=>{const s=e.target;if(!s.dataset.k)return;const[g,nbr]=s.value.split('|');pickSec(state.kept[+s.dataset.k],+s.dataset.j,+g,nbr);settle();state.done=null;draw()});
+$('bf').addEventListener('submit',e=>{e.preventDefault();const s=$('bs').value,t=$('be').value;if(!s||!t||mins(s)>=mins(t)){$('bm').textContent='The end time needs to be after the start time.';return}$('bm').textContent='';state.done=null;state.busy.push({d:$('bd').value,s:mins(s),e:mins(t)});settle();draw()});
 $('edit').addEventListener('click',()=>fold($('edit').getAttribute('aria-expanded')!=='true'));
 $('result').addEventListener('click',e=>{const g=e.target.closest('[data-go]'),l=e.target.closest('[data-try]'),i=e.target.id;
  if(g){editing=true;return goTo(+g.dataset.go)}
