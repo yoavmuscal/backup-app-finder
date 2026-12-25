@@ -1,4 +1,4 @@
-# Backup class finder
+# Backup course finder
 
 A tool to help you navigate Cornell's add/drop session.
 
@@ -57,6 +57,14 @@ You need a free Cloudflare account and access to this GitHub repository. Cloudfl
 5. Deploy. The build takes about 10 minutes. If it asks you to turn on Analytics Engine, do that and retry.
 6. Open the Worker's address, shown in the dashboard. The bottom of the first screen should say how many classes loaded and when they were updated.
 
+### Connect backupcoursefinder.com
+
+1. Add the domain to the same Cloudflare account. If you bought it somewhere else, change its nameservers at the seller to the two Cloudflare gives you, and wait until Cloudflare shows it as active.
+2. In the Worker, find Domains (in some versions, Settings, then Domains & Routes) and add `backupcoursefinder.com` as a custom domain. Cloudflare sets up the DNS record and HTTPS.
+3. Open https://backupcoursefinder.com and check the first screen. If you already set `SITE_URL`, change it to this address.
+
+Schedules are saved per address, so anyone who used the free address has to enter theirs again.
+
 ### Turn on the two daily refreshes
 
 1. In the Worker's Settings, under Builds, create a deploy hook for the `main` branch and copy its address.
@@ -79,7 +87,7 @@ If a refresh fails, the site keeps the last good data and tells students how old
 
 1. Run the check yourself after a deploy: `python3 check_site.py https://YOUR-SITE`
 2. Have GitHub run it every day: in this repository's Settings, under Secrets and variables, Actions, Variables, add `SITE_URL` with the site's address. GitHub emails you if the site is down or two refreshes in a row were missed.
-3. In `public/index.html`, change `/og.png` in the `og:image` line to the full address, such as `https://YOUR-SITE/og.png`. Many apps need that to show the picture when someone shares the link.
+3. The picture shown when someone shares the link loads from backupcoursefinder.com, so it appears once that domain is connected.
 
 Errors from the Worker, such as a refresh that couldn't start, are in its Logs in Cloudflare.
 

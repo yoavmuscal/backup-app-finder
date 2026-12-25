@@ -1,4 +1,4 @@
-"""Download Cornell's public Class Roster into roster.json for the backup class finder.
+"""Download Cornell's public Class Roster into roster.json for Backup course finder.
 
     python3 fetch_roster.py                      every subject (about 10 minutes)
     python3 fetch_roster.py --subjects INFO ORIE  just these
@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 
 WAIT = 3  # seconds before every request; never go below 1
 API = "https://classes.cornell.edu/api/2.0/"
-HEADERS = {"User-Agent": "backup-class-finder/0.1 (unofficial student project)"}
+HEADERS = {"User-Agent": "backup-course-finder/0.1 (unofficial student project)"}
 
 
 def get(method, **params):

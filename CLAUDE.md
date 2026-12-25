@@ -1,4 +1,4 @@
-# Backup class finder
+# Backup course finder
 
 Helps Cornell students in add/drop: when a class is full, find an open one that fits the rest of their week and counts for the same requirement.
 
@@ -28,7 +28,7 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 - This is a website, not a mobile app. For now it runs only on Yoav's computer (see "Run it locally").
 - Cloudflare Workers with static assets is planned for later. Nothing is deployed. Yoav creates the account and deploys, following the README. Do not deploy for him.
 - Repository: https://github.com/yoavmuscal/backup-app-finder
-- "Backup class finder" is a working title. Yoav will choose the name, so do not invent one. When he does, change it in `public/index.html` (the title tag, the search description and `#name`), `README.md`, and the User-Agent in `fetch_roster.py`.
+- Yoav chose the name "Backup course finder" and the domain backupcoursefinder.com on 2026-12-25. The page still says "class" in its questions, like Cornell's Class Roster. The site launches on the free workers.dev address first, and the domain is connected later.
 
 ## Files
 
