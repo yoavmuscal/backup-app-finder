@@ -39,9 +39,10 @@ Merge to `main` first, because Cloudflare builds that branch. The free plan is e
 1. Create a Cloudflare account. In Workers & Pages, create a Worker by importing this GitHub repository. Name it `backup-app-finder`, the same as in `wrangler.jsonc`.
 2. Build command: `python3 fetch_roster.py --roster SP27 --strict --out public/roster.json`
 3. Deploy command: `npx wrangler deploy`
-4. Deploy. The build takes about 10 minutes. If it asks you to turn on Analytics Engine, do that and retry.
-5. In the Worker's Settings, under Builds, create a deploy hook for the `main` branch and copy its address.
-6. In Settings, add the address as a secret named `DEPLOY_HOOK`. Never commit or share it: anyone who has it can start builds.
+4. Turn off builds for branches other than `main`. Every build downloads all the classes from Cornell, so each extra build adds a download on top of the two a day. Merging to `main` also starts one, so group changes together.
+5. Deploy. The build takes about 10 minutes. If it asks you to turn on Analytics Engine, do that and retry.
+6. In the Worker's Settings, under Builds, create a deploy hook for the `main` branch and copy its address.
+7. In Settings, add the address as a secret named `DEPLOY_HOOK`, in the Worker's own variables and secrets, not the build ones. Never commit or share it: anyone who has it can start builds.
 
 ### Check that a refresh publishes new data
 
