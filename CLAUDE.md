@@ -63,6 +63,9 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 - Cornell often lists each lecture as its own group (277 undergraduate classes in SP27, such as AEM 1200). The section menu must offer sections from every group.
 - Credits can depend on the section group: 48 classes in SP27, such as BIOEE 1610 (3 or 4). The script saves them on the group (`cr`) and the page shows and filters by the suggested group's credits.
 - On 2026-12-24, 560 simulated students clicked through the page in a browser. After the credits fix, every requirement list, suggestion, credit, time and class number shown matched the raw API.
+- Saved classes are found again by section number each time the data loads. Cancelled sections become guesses to confirm, and cancelled classes are named to the student.
+- Clicks within 350 ms of a new screen are ignored, so a double tap can't skip a question. Scripted tests must wait or call `element.click()`.
+- On 2026-12-25 the whole flow also worked in WebKitGTK, the open-source version of Safari's engine. That is close to Safari, not the same.
 - The page hides classes taught away from Ithaca and ranks graduate and professional classes last.
 
 ## Not checked yet
