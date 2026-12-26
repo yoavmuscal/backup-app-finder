@@ -32,7 +32,7 @@ def main():
     days = int(sys.argv[1]) if len(sys.argv) > 1 else 30
     account, token = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
     if not account or not token:
-        sys.exit("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN first. The README says where to find them.")
+        sys.exit("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN first. The top of counts.py says what they need.")
     query = ("SELECT blob1 AS step, SUM(_sample_interval) AS visits FROM class_finder_steps "
              f"WHERE timestamp > NOW() - INTERVAL '{days}' DAY GROUP BY step")
     request = urllib.request.Request(

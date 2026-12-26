@@ -3,5 +3,6 @@ roster.json
 node_modules/
 .wrangler/
 .dev.vars
+*.local.md
 __pycache__/
 .DS_Store

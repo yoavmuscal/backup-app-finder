@@ -1,123 +1,79 @@
 # Backup course finder
 
-A tool to help you navigate Cornell's add/drop session.
+When a Cornell class is full, find an open one that fits your week and counts for the same requirement.
 
-When a class is full, find an open one that fits the rest of your week and counts for the same requirement. Works without Stellic or a login.
+**[Try it at backupcoursefinder.com](https://backupcoursefinder.com)**
 
-Unofficial student project. Not run or endorsed by Cornell University.
+![A suggestion on a computer. CLASS 1699 is shown with its time, seats, requirement and credits. Beside it, a weekly schedule shows the class in white, in a gap between three blue classes.](docs/images/suggestion.png)
 
-## How it works
+*Replacing INFO 1260. The suggested class is white, and the classes you're keeping are blue.*
 
-1. `fetch_roster.py` downloads classes, times, seat status and requirement codes from the public [Class Roster API](https://classes.cornell.edu/content/SP27/api-details). It waits 3 seconds between requests; Cornell's limit is one per second.
-2. Once hosted, Cloudflare will run it twice a day, late morning and evening, and publish the result beside the page.
-3. `public/index.html` does the matching in the browser. A student's schedule never leaves their device.
+| Role | Designer and product owner |
+|---|---|
+| **Dates** | December 2026 |
+| **Built with** | Claude Code, working from my decisions |
+| **Status** | Live, covering 4,630 classes for Spring 2027 |
 
-If a download fails or looks incomplete, the build stops and the last good version stays up.
+## The problem
 
-## Run it locally
+When a class fills up during add/drop, you need a replacement quickly. It has to have open seats, fit around the rest of your schedule, and often count for the same requirement. Cornell publishes all of this, but you have to check it one class at a time.
 
-    python3 start.py
+Seat alerts help if you want to wait for the class you lost. I wanted something for students who need another option now.
 
-This downloads every subject with `fetch_roster.py` (about 10 minutes the first time, then again only when the data is over 12 hours old) and opens the site at http://localhost:8000. For a quick start with three subjects, which replaces the full download:
+## What it does
+
+The site asks three questions: which class is full, what the replacement needs to count for, and what's already on your schedule. Then it shows one open class at a time, placed in your week.
+
+If nothing fits, it checks whether moving one of your other classes to a different section would make room.
+
+<table>
+<tr>
+<td><img width="300" src="docs/images/phone-start.png" alt="The first screen on a phone. It says Your class is full, but there are other options, and asks which class is full. An example week shows a full class crossed out and an open one that fits."></td>
+<td><img width="300" src="docs/images/phone-suggestion.png" alt="A suggestion on a phone. The class, its facts, the whole week and two buttons, Next match and Add to my week, fit on one screen."></td>
+</tr>
+</table>
+
+*The phone version: the first question, and a suggestion with the whole week on one screen.*
+
+## What I did
+
+I treated the site as a product. I decided who it was for, what it asks, what it leaves out, and the rules it can't break, such as never sending a student's schedule anywhere. Claude Code wrote the code from those decisions. The work went in as small pull requests, and most of them list what was checked and what wasn't.
+
+## How it changed
+
+**Real data was messier than expected.** Cornell lists some classes under several codes, so the site could have suggested the same class you couldn't get into. Others meet for only half the semester, so two classes can share a time without clashing. The site now handles both.
+
+**The order of suggestions mattered.** At first they were mostly alphabetical. Now classes with the fewest limits come first, followed by those closest in credits and level to the full one.
+
+**Some students couldn't pick their own section.** Cornell often lists each lecture separately, and the site only offered the first group. That affected 277 undergraduate classes. Now every section is there, and when the site guesses yours, it says so and asks you to confirm.
+
+**The first screen needed to explain itself.** It now plays a three-second example: a class fills up, two replacements clash with the week, and a third fits. It stops as soon as you type.
+
+## Decisions and trade-offs
+
+- **No accounts.** Your schedule is saved only in your browser. The trade-off is that it won't follow you to another device.
+- **Seats are not live.** The site downloads Cornell's public class data on a schedule, slowly, to go easy on their servers. Each suggestion says when seats were checked and links to the live listing.
+- **One suggestion at a time.** Students already have long lists. It's easier to judge one class when you see it in your own week. The full list is still there.
+- **Counting steps, not people.** I can see how many visits reach each step, but not which classes, requirements or schedules anyone entered.
+- **No seat alerts or multi-year planning.** Other tools do those, so I kept this one to a single question.
+
+## Testing
+
+560 simulated students clicked through the site while a separate program compared every answer with Cornell's data. That caught 48 classes whose credits depend on the section you choose. After the fix, everything matched.
+
+I also had 2,100 random schedules compared with a search of every possible combination, and the site never left an overlap it could have avoided. Automated tests run on every change.
+
+## What I would do next
+
+Watch a few students use it during add/drop, and test it on real iPhones and Android phones. Then use the step counts to find where people give up, and fix that first.
+
+## How it's built
+
+A Python script downloads and checks the class data. The site is one page of plain HTML, CSS and JavaScript, and all the matching happens in your browser. It runs on Cloudflare Workers. If a download fails or looks incomplete, the last good version stays up.
+
+To try it on your own computer with three subjects, you only need Python:
 
     python3 start.py --subjects INFO ORIE STSCI
-
-On your own computer, the page shows made-up sample classes if there is no `roster.json`. Anywhere else it says the data didn't load, so a student never sees made-up classes.
-
-To check it on a phone on the same Wi-Fi, run `python3 -m http.server 8000 --bind 0.0.0.0 --directory public` and open `http://<your computer's IP address>:8000` on the phone.
-
-## Tests
-
-    python3 -m unittest discover tests
-
-These need no internet. They cover the download, the conversion and the live-site check. The page and the Worker have their own tests, with made-up classes:
-
-    npm install --no-save --no-package-lock playwright
-    npx playwright install chromium
-    node --test tests/*.test.mjs
-
-GitHub runs all of them on every pull request and every change to `main`. None of them contact Cornell.
-
-## Host it on Cloudflare
-
-You need a free Cloudflare account and access to this GitHub repository. Cloudflare builds the `main` branch, so merge your changes there first. Button names in the dashboard may differ slightly.
-
-### Put the site online
-
-1. In the Cloudflare dashboard, open Workers & Pages and create a Worker by importing this GitHub repository. Name it `backup-app-finder`, the same as in `wrangler.jsonc`.
-2. Set the build command:
-
-       python3 fetch_roster.py --roster SP27 --strict --out public/roster.json
-
-3. Set the deploy command:
-
-       npx wrangler deploy
-
-4. Turn off builds for branches other than `main`. If you don't see this yet, look in the Worker's Settings, under Builds, after you create it. Every build downloads all the classes from Cornell, so each extra build adds a download on top of the two a day. Merging to `main` also starts one, so group changes together.
-5. Deploy. The build takes about 10 minutes. If it asks you to turn on Analytics Engine, do that and retry.
-6. Open the Worker's address, shown in the dashboard. The bottom of the first screen should say how many classes loaded and when they were updated.
-
-### Connect backupcoursefinder.com
-
-1. Add the domain to the same Cloudflare account. If you bought it somewhere else, change its nameservers at the seller to the two Cloudflare gives you, and wait until Cloudflare shows it as active.
-2. The domain is already set under `routes` in `wrangler.jsonc`, so the next Cloudflare build of `main` connects it and sets up the DNS record and HTTPS. Don't merge that setting before the domain is active, or the build may fail. The free workers.dev address keeps working.
-3. Open https://backupcoursefinder.com and check the first screen. If you already set `SITE_URL`, change it to this address.
-
-Schedules are saved per address, so anyone who used the free address has to enter theirs again.
-
-### Turn on the two daily refreshes
-
-1. In the Worker's Settings, under Builds, create a deploy hook for the `main` branch and copy its address.
-2. In Settings, add the address as a secret named `DEPLOY_HOOK`, in the Worker's own variables and secrets, not the build ones. Never commit or share it: anyone who has it can start builds.
-
-The refresh times are already set in `wrangler.jsonc`.
-
-### Check that a refresh publishes new data
-
-1. See when the live data was downloaded (the time is in UTC):
-
-       curl -s https://YOUR-SITE/roster.json | head -c 90
-
-2. Test the hook: `curl -X POST "YOUR-HOOK-ADDRESS"`. A build should appear in the Worker's Builds list. When it finishes, run step 1 again: the time should be new.
-3. Test the schedule: wait for the next run (10:47 AM or 8:47 PM Eastern, an hour later in summer), give it 15 minutes, and run step 1 again.
-
-If a refresh fails, the site keeps the last good data and tells students how old it is.
-
-### Watch the live site
-
-1. Run the check yourself after a deploy: `python3 check_site.py https://YOUR-SITE`
-2. Have GitHub run it every day: in this repository's Settings, under Secrets and variables, Actions, Variables, add `SITE_URL` with the site's address. GitHub emails you if the site is down or two refreshes in a row were missed.
-3. The picture shown when someone shares the link loads from backupcoursefinder.com, so it appears once that domain is connected.
-
-Errors from the Worker, such as a refresh that couldn't start, are in its Logs in Cloudflare.
-
-### If something goes wrong
-
-- **A build fails:** open it in the Worker's Builds list and read the last lines of the log.
-- **The log says Cornell refused the request (401, 403 or 429):** don't retry. Wait at least a few hours. If it happens again, stop the refreshes and email coursenroll@cornell.edu.
-- **The page says the class data didn't load:** check that the build command ends with `--out public/roster.json`.
-- **A change broke the site:** in the Worker's Deployments, open the menu on the last good version and choose Rollback. Then revert the change on `main` too, or the next refresh will publish it again.
-- **You need to stop the refreshes:** delete the `DEPLOY_HOOK` secret and the deploy hook. The site stays up with its last data.
-
-## See how people use it
-
-The live site counts how many visits reach each step, such as "results: none fit" or "added class". It never records a class, schedule or person, and skips browsers that ask not to be tracked.
-
-Create a Cloudflare API token with the "Account Analytics: Read" permission, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in your terminal, then:
-
-    python3 counts.py
-
-## Before launch
-
-- [ ] Choose the name.
-- [ ] Ask coursenroll@cornell.edu about hosting this and refreshing twice a day.
-- [ ] Test on a real iPhone and Android phone.
-- [ ] Watch two or three students use it.
-- [ ] Set up Cloudflare, then check that a scheduled refresh publishes new data.
-
-## Each semester
-
-Change `SP27` in the Cloudflare build command to the new roster code, such as `FA27`.
 
 ## Limits
 
@@ -126,3 +82,7 @@ Change `SP27` in the Cloudflare build command to the new roster code, such as `F
 - An open class can still be limited to certain majors or years. The page shows the limits Cornell lists, but Cornell doesn't publish how many seats are reserved.
 - Classes taught away from Ithaca are hidden.
 - Suggestions are ranked by what Cornell lists. An unusually worded limit can be missed.
+
+---
+
+*An unofficial student project. Not run or endorsed by Cornell University.*

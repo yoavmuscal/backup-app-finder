@@ -25,8 +25,9 @@ Helps Cornell students in add/drop: when a class is full, find an open one that 
 
 ## Product and hosting
 
-- This is a website, not a mobile app. For now it runs only on Yoav's computer (see "Run it locally").
-- Cloudflare Workers with static assets is planned for later. Nothing is deployed. Yoav creates the account and deploys, following the README. Do not deploy for him.
+- This is a website, not a mobile app. It is live at https://backupcoursefinder.com since 2026-12-25, on Cloudflare Workers with static assets.
+- Merging to `main` starts a Cloudflare build, which downloads the full roster and deploys. Changes only to `*.md`, `docs/*`, `.gitignore` or `counts.py` should not: Yoav excluded them under Build watch paths in Cloudflare on 2026-12-25. Never run `wrangler deploy` from a computer, and do not deploy or merge without Yoav's approval.
+- `README.md` is a public case study in the style of Yoav's portfolio. Keep hosting steps out of it: they are in `HOSTING.local.md`, which is only on Yoav's computer and not in git.
 - Repository: https://github.com/yoavmuscal/backup-app-finder
 - Yoav chose the name "Backup course finder" and the domain backupcoursefinder.com on 2026-12-25. The page still says "class" in its questions, like Cornell's Class Roster. The site launches on the free workers.dev address first, and the domain is connected later.
 
